@@ -1,0 +1,34 @@
+[project]
+name = "roadfix-routing"
+version = "0.1.0"
+description = "Routing_Engine for RoadFix SA: assigns verified Incidents to the owner of the nearest Road_Segment"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "celery[redis]>=5.4",
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-common",
+    "roadfix-geo-io",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+roadfix-geo-io = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_routing"]

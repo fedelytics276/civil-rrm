@@ -1,0 +1,43 @@
+{
+  "name": "@roadfix/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared TypeScript, ESLint and Vitest presets for RoadFix SA",
+  "type": "module",
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/react-library.json": "./tsconfig/react-library.json",
+    "./eslint": {
+      "types": "./eslint/index.d.ts",
+      "default": "./eslint/index.js"
+    },
+    "./vitest": {
+      "types": "./vitest/index.d.ts",
+      "default": "./vitest/index.js"
+    },
+    "./vitest/setup": "./vitest/setup.js"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "fast-check": "4.11.0",
+    "globals": "17.15.0",
+    "typescript-eslint": "8.75.0"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "eslint": "10.17.0",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}

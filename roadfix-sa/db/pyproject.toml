@@ -1,0 +1,27 @@
+[project]
+name = "roadfix-db"
+version = "0.1.0"
+description = "Alembic migrations (single schema owner) and reference-data loaders for RoadFix SA"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14",
+    "geoalchemy2>=0.17",
+    "psycopg[binary]>=3.2",
+    "roadfix-common",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_db"]

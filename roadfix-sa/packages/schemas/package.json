@@ -1,0 +1,27 @@
+{
+  "name": "@roadfix/schemas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "JSON Schema for RoadFix SA events and the canonical Signal record, shared with the Python services",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@roadfix/config": "workspace:*",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "national": {"id": "ZA", "name": "South Africa"},
+  "provinces": [
+    {"id": "EC", "name": "Eastern Cape"},
+    {"id": "FS", "name": "Free State"},
+    {"id": "GT", "name": "Gauteng"},
+    {"id": "KZN", "name": "KwaZulu-Natal"},
+    {"id": "LIM", "name": "Limpopo"},
+    {"id": "MP", "name": "Mpumalanga"},
+    {"id": "NC", "name": "Northern Cape"},
+    {"id": "NW", "name": "North West"},
+    {"id": "WC", "name": "Western Cape"}
+  ]
+}

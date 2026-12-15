@@ -1,0 +1,19 @@
+[project]
+name = "roadfix-edge-kit"
+version = "0.1.0"
+description = "RoadFix SA Edge_Kit on-device software (ONNX Runtime inference, on-device blurring, store-and-forward)"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173",
+    "pytest>=9.2",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_edge_kit"]

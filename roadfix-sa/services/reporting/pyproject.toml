@@ -1,0 +1,34 @@
+[project]
+name = "roadfix-reporting"
+version = "0.1.0"
+description = "Reporting_Service for RoadFix SA: Report intake from the apps, USSD, WhatsApp and the call centre"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "celery[redis]>=5.4",
+    "fastapi>=0.115",
+    "pillow>=11.0",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-common",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_reporting"]

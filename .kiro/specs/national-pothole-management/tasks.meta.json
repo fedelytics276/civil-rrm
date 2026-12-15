@@ -1,0 +1,836 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Scaffold the monorepo and tooling": [
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797105018401
+      },
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797106403374
+      }
+    ],
+    "1.2 Implement shared domain models in `services/common`": [
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797106407552
+      },
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797107429751
+      }
+    ],
+    "1.3 Create the Alembic baseline migration in `db/migrations`": [
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797107436622
+      },
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797109300898
+      }
+    ],
+    "1.4 Add a Testcontainers PostgreSQL + PostGIS pytest fixture": [
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797109307375
+      },
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797116193166
+      }
+    ],
+    "1. Set up monorepo, shared domain model and database baseline": [
+      {
+        "executionId": "819bfcc7-98f9-43a7-af66-7b8c059a23c0",
+        "chatSessionId": "sess_e7d9f153-8665-452c-898d-bb0c37cd19a2",
+        "timestamp": 1797116193214
+      }
+    ],
+    "2.1 Implement the hash-chained, append-only Audit_Log library in `services/common/audit`": [
+      {
+        "executionId": "e5b0a1a8-a21d-4ae1-8dcf-658609c60073",
+        "chatSessionId": "sess_f6c8d6f2-06c9-44d7-8c04-e4bd0f02fc20",
+        "timestamp": 1797116399232
+      },
+      {
+        "executionId": "e5b0a1a8-a21d-4ae1-8dcf-658609c60073",
+        "chatSessionId": "sess_f6c8d6f2-06c9-44d7-8c04-e4bd0f02fc20",
+        "timestamp": 1797120382474
+      }
+    ],
+    "2. Implement the Audit_Log": [
+      {
+        "executionId": "e5b0a1a8-a21d-4ae1-8dcf-658609c60073",
+        "chatSessionId": "sess_f6c8d6f2-06c9-44d7-8c04-e4bd0f02fc20",
+        "timestamp": 1797120382511
+      }
+    ],
+    "3.1 Implement Geographic_Hierarchy model and load validation in `services/geo-io`": [
+      {
+        "executionId": "4b00bd7c-decc-4205-b55a-7f81874c1fbf",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797120500103
+      },
+      {
+        "executionId": "d0c82931-f702-4d76-9293-6df815e1720d",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797122363029
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219417
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124230212
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797154925575
+      }
+    ],
+    "3.2 Implement Geo_Parser and Geo_Printer": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219483
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797154931360
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797156338991
+      }
+    ],
+    "3.3 Implement import apply for Road_Ownership_Map and boundaries": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219514
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797156368383
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797159087193
+      }
+    ],
+    "3.4 Implement the Incident geographic assignment job": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219542
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797159099220
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797168618933
+      }
+    ],
+    "4.1 Implement IAM enforcement in `services/common/auth`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219567
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124231149
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797154925717
+      }
+    ],
+    "4.2 Implement the per-Authority configuration service in `services/common/config`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219624
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797154932152
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797156339095
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219650
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797168630442
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797168771264
+      }
+    ],
+    "6.1 Implement the Reporting_Service in `services/reporting`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219682
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797168786961
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797176179523
+      }
+    ],
+    "6.2 Implement the Dedup_Service in `services/dedup`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219714
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797176179901
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797182667578
+      }
+    ],
+    "6.3 Implement triage verify, reject and merge in `services/dedup/triage.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219741
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797182668404
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797184972465
+      }
+    ],
+    "7.1 Implement the Routing_Engine in `services/routing`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219775
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797184972994
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797189357155
+      }
+    ],
+    "7.2 Implement ownership disputes in `services/routing/disputes.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219799
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797189357776
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797193039491
+      }
+    ],
+    "7.3 Implement the Escalation_Service in `services/escalation`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219830
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797193040067
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797207724836
+      }
+    ],
+    "8.1 Implement the Risk_Engine in `services/risk`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219856
+      },
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797207725085
+      },
+      {
+        "executionId": "249e88b4-03c2-4cb7-a0ab-038f916fce8b",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797251670984
+      },
+      {
+        "executionId": "249e88b4-03c2-4cb7-a0ab-038f916fce8b",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797257801232
+      }
+    ],
+    "8.2 Implement the ranked list and work packages in `services/risk/planning.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219881
+      },
+      {
+        "executionId": "249e88b4-03c2-4cb7-a0ab-038f916fce8b",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797257802006
+      },
+      {
+        "executionId": "031fa5d5-c0de-44a8-8b03-bf44634dd76d",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797274269098
+      }
+    ],
+    "9. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219908
+      },
+      {
+        "executionId": "fcf1b61b-e718-463a-b1fd-8c65d888d274",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797274341993
+      },
+      {
+        "executionId": "fcf1b61b-e718-463a-b1fd-8c65d888d274",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797276261541
+      }
+    ],
+    "10.1 Implement Work_Order creation in `services/work-orders`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219931
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797276333241
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797279995682
+      }
+    ],
+    "10.2 Implement repair records, closure and planned closures in `services/work-orders/close.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219957
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797279996549
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797286811839
+      }
+    ],
+    "10.3 Implement the QA_Service in `services/qa`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124219980
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797286812544
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797295764568
+      }
+    ],
+    "10.4 Implement the Finance_Module in `services/finance`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220008
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797295765182
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797301609929
+      }
+    ],
+    "11.1 Implement the Campaign_Manager in `services/campaigns`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220033
+      },
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797301619508
+      },
+      {
+        "executionId": "db080469-044d-4086-a16d-403902c450ef",
+        "chatSessionId": "sess_ddc77dea-ea58-4cb3-a5be-e7a26646a232",
+        "timestamp": 1797343553529
+      }
+    ],
+    "11.2 Implement the dashboard aggregation worker in `services/dashboard-aggregation`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220090
+      }
+    ],
+    "11.3 Implement the metrics API `GET /campaigns/{id}/metrics`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220114
+      }
+    ],
+    "12. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220141
+      }
+    ],
+    "13.1 Generate the API client and set up the portal shell": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220165
+      }
+    ],
+    "13.2 Implement the Campaign_Dashboard drill-down in `apps/portal/app/(campaign)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220194
+      }
+    ],
+    "13.3 Implement the Authority_Dashboard in `apps/portal/app/(authority)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220223
+      }
+    ],
+    "13.4 Implement War Room, triage and administrator portal pages in `apps/portal/app/(operations)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220247
+      }
+    ],
+    "14.1 Implement the public read API in `services/dashboard-aggregation/public.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220274
+      }
+    ],
+    "14.2 Implement the Public_Map app in `apps/public-map`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220300
+      }
+    ],
+    "14.3 Implement the Notification_Service in `services/notifications`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220339
+      }
+    ],
+    "15.1 Implement the shared offline queue and photo compression package `packages/offline`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220364
+      }
+    ],
+    "15.2 Implement the lite web app in `apps/lite-web`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220393
+      }
+    ],
+    "15.3 Implement the reporter mobile app in `apps/reporter-mobile`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220432
+      }
+    ],
+    "15.4 Implement the Field_App in `apps/field-app`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220457
+      }
+    ],
+    "16. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220483
+      }
+    ],
+    "17.1 Define Event_Bus topics and event schemas": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220510
+      }
+    ],
+    "17.2 Implement the Ingestion_Gateway in `services/ingestion-gateway`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220540
+      }
+    ],
+    "17.3 Implement the Signal_Source registry and health monitor in `services/ingestion-gateway/sources.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220565
+      }
+    ],
+    "18.1 Implement the Signal_Parser in `services/signal-io`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220591
+      }
+    ],
+    "18.2 Implement the Signal_Printer and export": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220615
+      }
+    ],
+    "19.1 Implement Signal linking and confidence scoring in `services/fusion`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220644
+      }
+    ],
+    "19.2 Implement the remote verification queue and decisions in `services/fusion/queue.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220673
+      }
+    ],
+    "19.3 Extend the Dedup_Service to convert Candidate_Incidents": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220697
+      }
+    ],
+    "19.9 Implement the remote verification queue UI in `apps/portal/app/(remote)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220724
+      }
+    ],
+    "20. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220750
+      }
+    ],
+    "21.1 Implement the Model_Registry in `services/mlops`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220780
+      }
+    ],
+    "21.2 Implement decision recording, performance report and drift monitoring in `services/mlops/monitoring.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220820
+      }
+    ],
+    "21.3 Implement deploy, publish and rollback in `services/mlops/deploy.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220874
+      }
+    ],
+    "21.4 Implement the Model_Reviewer portal pages in `apps/portal/app/(models)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220897
+      }
+    ],
+    "22.1 Implement the capture, detection and blurring pipeline in `edge/edge-kit`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220924
+      }
+    ],
+    "22.2 Implement store-and-forward upload in `edge/edge-kit/uplink.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220948
+      }
+    ],
+    "22.3 Implement model installation and the Edge_Kit registry": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124220978
+      }
+    ],
+    "23.1 Implement Flight_Request triggers in `services/flight-requests`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221006
+      }
+    ],
+    "23.2 Implement approval, offers and assignment in `services/flight-requests/dispatch.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221030
+      }
+    ],
+    "23.3 Implement imagery upload, processing and completion in `services/flight-requests/imagery.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221057
+      }
+    ],
+    "23.4 Implement the Drone_Operator portal pages in `apps/portal/app/(drone)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221081
+      }
+    ],
+    "24.1 Implement the CIFS formatter and parser in `services/waze-connector/cifs.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221107
+      }
+    ],
+    "24.2 Implement Waze alert retrieval in `services/waze-connector/pull.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221139
+      }
+    ],
+    "24.3 Implement hazard and closure publishing in `services/waze-connector/publish.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221177
+      }
+    ],
+    "25.1 Implement Detection_Cost recording in `services/finance/detection_cost.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221208
+      }
+    ],
+    "25.2 Extend the aggregation worker and metrics API with Detection_Coverage_Metrics": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221230
+      }
+    ],
+    "25.3 Implement the detection gap flag in `services/dashboard-aggregation/detection_gap.py`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221258
+      }
+    ],
+    "25.4 Add Detection_Coverage_Metrics panels to the Campaign_Dashboard": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221284
+      }
+    ],
+    "26.1 Implement Raw_Imagery access control in `services/common/imagery`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221315
+      }
+    ],
+    "26.2 Implement Raw_Imagery retention deletion": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221341
+      }
+    ],
+    "26.3 Implement data-residency policy checks in `infra/`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221365
+      }
+    ],
+    "26.4 Implement the Information_Officer portal pages in `apps/portal/app/(privacy)`": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221397
+      }
+    ],
+    "27.1 Wire all components for local and CI environments": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221425
+      }
+    ],
+    "28. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797124221449
+      }
+    ],
+    "4. Implement IAM/RBAC and per-Authority configuration": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797156339136
+      }
+    ],
+    "3. Implement Geographic_Hierarchy and GeoJSON exchange": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797168618994
+      }
+    ],
+    "6. Implement reporting, de-duplication and triage": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797184972528
+      }
+    ],
+    "7. Implement routing, ownership disputes and SLA escalation": [
+      {
+        "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797207724930
+      }
+    ],
+    "8. Implement risk-based prioritisation": [
+      {
+        "executionId": "031fa5d5-c0de-44a8-8b03-bf44634dd76d",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797274269210
+      }
+    ],
+    "10. Implement Work_Orders, QA and Finance": [
+      {
+        "executionId": "648ce837-6b58-4535-9bdc-9eda0e8606b4",
+        "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
+        "timestamp": 1797301609996
+      }
+    ]
+  }
+}

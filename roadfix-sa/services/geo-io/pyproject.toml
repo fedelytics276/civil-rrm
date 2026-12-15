@@ -1,0 +1,32 @@
+[project]
+name = "roadfix-geo-io"
+version = "0.1.0"
+description = "Geographic_Hierarchy load validation and GeoJSON exchange (Geo_Parser / Geo_Printer) for RoadFix SA"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "celery[redis]>=5.4",
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-common",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_geo_io"]

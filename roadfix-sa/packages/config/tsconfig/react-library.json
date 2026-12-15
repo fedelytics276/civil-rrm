@@ -1,0 +1,7 @@
+{
+  "$comment": "Preset for shared React component libraries (packages/ui).",
+  "extends": "./library.json",
+  "compilerOptions": {
+    "jsx": "react-jsx"
+  }
+}

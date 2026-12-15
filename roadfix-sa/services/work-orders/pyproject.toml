@@ -1,0 +1,36 @@
+[project]
+name = "roadfix-work-orders"
+version = "0.1.0"
+description = "Work_Order_Service for RoadFix SA: Work_Orders, repair records and evidence, closure and planned closures"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-common",
+    "roadfix-reporting",
+    "roadfix-risk",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173",
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-reporting = { workspace = true }
+roadfix-risk = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_work_orders"]

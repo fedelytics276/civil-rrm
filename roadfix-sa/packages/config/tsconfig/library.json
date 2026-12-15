@@ -1,0 +1,10 @@
+{
+  "$comment": "Preset for publishable TypeScript libraries in packages/*. Packages set rootDir/outDir/include themselves because paths resolve relative to the file that declares them.",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  }
+}
