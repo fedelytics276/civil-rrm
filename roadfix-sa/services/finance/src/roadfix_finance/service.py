@@ -635,7 +635,6 @@ _UNITS = text(
     """
 )
 _COST_FILTER = """
-    FROM spend_line l
     WHERE l.financial_year = :year
       AND (CAST(:authority_id AS text) IS NULL OR l.authority_id = :authority_id)
       AND (:all_authorities OR l.authority_id = ANY(CAST(:authorities AS text[])))
@@ -644,19 +643,25 @@ _COST_TOTALS = (
     "COALESCE(SUM(l.repair_cost), 0) AS spend, count(*) FILTER (WHERE l.repair_cost > 0) AS repairs,"
     " COALESCE(SUM(l.area_m2) FILTER (WHERE l.repair_cost > 0), 0) AS area_m2"
 )
+
+
+def _cost_query(key: str, name: str, join: str, group_by: str) -> Any:
+    """Cost totals of the financial year's ``spend_line`` rows, one row per ``key``."""
+    return text(
+        f"SELECT {key} AS key, {name} AS name, {_COST_TOTALS} FROM spend_line l {join} {_COST_FILTER}"
+        f" GROUP BY {group_by} ORDER BY key"
+    )
+
+
 _COSTS: dict[CostGrouping, Any] = {
-    CostGrouping.AUTHORITY: text(
-        f"SELECT l.authority_id AS key, au.name, {_COST_TOTALS} {_COST_FILTER.replace('FROM spend_line l', 'FROM spend_line l JOIN authority au ON au.id = l.authority_id')}"
-        " GROUP BY l.authority_id, au.name ORDER BY key"
+    CostGrouping.AUTHORITY: _cost_query(
+        "l.authority_id", "au.name", "JOIN authority au ON au.id = l.authority_id", "l.authority_id, au.name"
     ),
-    CostGrouping.CONTRACTOR: text(
-        f"SELECT CAST(l.contractor_id AS text) AS key, c.name, {_COST_TOTALS} {_COST_FILTER.replace('FROM spend_line l', 'FROM spend_line l JOIN contractor c ON c.id = l.contractor_id')}"
-        " GROUP BY l.contractor_id, c.name ORDER BY key"
+    CostGrouping.CONTRACTOR: _cost_query(
+        "CAST(l.contractor_id AS text)", "c.name", "JOIN contractor c ON c.id = l.contractor_id", "l.contractor_id, c.name"
     ),
-    CostGrouping.GEOGRAPHIC_UNIT: text(
-        f"SELECT g.id AS key, g.name, {_COST_TOTALS}"
-        f" {_COST_FILTER.replace('FROM spend_line l', 'FROM spend_line l ' + _ANCESTORS + ' JOIN geographic_unit g ON g.id = a.unit_id')}"
-        " GROUP BY g.id, g.name ORDER BY key"
+    CostGrouping.GEOGRAPHIC_UNIT: _cost_query(
+        "g.id", "g.name", f"{_ANCESTORS} JOIN geographic_unit g ON g.id = a.unit_id", "g.id, g.name"
     ),
 }
 _NO_BUDGET = text(

@@ -63,6 +63,12 @@ LATER_TABLES = {
     "warranty",  # 0014: Warranty_Periods of repairs
     "rework_assignment",  # 0014: rework by the original Contractor at R0
     "repair_audit_selection",  # 0014: drone repair audit decisions at 6 and 12 months
+    "budget_allocation",  # 0015: Budget_Allocation per Authority and financial year
+    "budget_allocation_unit",  # 0015: Budget_Allocation split across Geographic_Units
+    "finance_work_order",  # 0015: closed Work_Orders whose Spend was recorded
+    "spend_line",  # 0015: Spend per Incident on a closed Work_Order
+    "finance_alert",  # 0015: one-time 90% and "no budget recorded" alerts
+    "finance_notification",  # 0015: finance alert notification outbox
 }
 
 

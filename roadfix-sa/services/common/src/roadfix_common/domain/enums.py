@@ -435,3 +435,20 @@ class ProximityFeatureKind(StrEnum):
     SCHOOL = "school"
     CLINIC = "clinic"
     FREIGHT_ROUTE = "freight route"
+
+
+class FinanceAlertKind(StrEnum):
+    """One-time Finance_Module alert of an Authority and financial year (Requirements 12.7, 12.8)."""
+
+    BUDGET_90_PERCENT_USED = "budget 90% used"
+    """Spend first exceeded 90% of the Budget_Allocation (12.7)."""
+    NO_BUDGET_RECORDED = "no budget recorded"
+    """A Work_Order closed in a financial year without a Budget_Allocation (12.8)."""
+
+
+class FinanceAlertRecipient(StrEnum):
+    """Who a Finance_Module alert notification is for (Requirements 12.7, 12.8)."""
+
+    ROADS_MANAGER = "roads manager"
+    """The Authority's Roads_Manager."""
+    WAR_ROOM = "war room"
