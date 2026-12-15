@@ -1,0 +1,36 @@
+[project]
+name = "roadfix-dashboard-aggregation"
+version = "0.1.0"
+description = "Dashboard aggregation worker for RoadFix SA: Campaign_Metrics read tables at Settlement_Area level, the unlocated bucket, freshness and reconciliation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "celery[redis]>=5.4",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-campaigns",
+    "roadfix-common",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173",
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-geo-io",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-campaigns = { workspace = true }
+roadfix-common = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-geo-io = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_dashboard_aggregation"]

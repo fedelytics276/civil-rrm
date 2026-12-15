@@ -472,6 +472,16 @@
         "executionId": "adc9bd97-99e6-4e01-9400-77b5f9f87ada",
         "chatSessionId": "sess_a717f643-cbd7-439f-b3c5-cf0a44e254c2",
         "timestamp": 1797124220090
+      },
+      {
+        "executionId": "830260f4-ea29-4458-8c43-57579973abb7",
+        "chatSessionId": "sess_ddc77dea-ea58-4cb3-a5be-e7a26646a232",
+        "timestamp": 1797366078689
+      },
+      {
+        "executionId": "830260f4-ea29-4458-8c43-57579973abb7",
+        "chatSessionId": "sess_ddc77dea-ea58-4cb3-a5be-e7a26646a232",
+        "timestamp": 1797370208171
       }
     ],
     "11.3 Implement the metrics API `GET /campaigns/{id}/metrics`": [

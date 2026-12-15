@@ -76,6 +76,14 @@ LATER_TABLES = {
     "campaign_participant",  # 0016: Authorities that confirmed participation
     "campaign_notification",  # 0016: Campaign creation notice outbox
     "campaign_incident",  # 0016: Campaign Incidents frozen at close
+    "dashboard_campaign_state",  # 0017: build status and last-updated time of the Campaign read tables
+    "dashboard_incident_fact",  # 0017: per-Incident facts, partitioned by Campaign
+    "dashboard_aggregate",  # 0017: additive Campaign_Metrics per Campaign, Settlement_Area and metric
+    "dashboard_unlocated_aggregate",  # 0017: the unlocated bucket outside the provincial tree
+    "dashboard_filtered_aggregate",  # 0017: counts by Severity, status, source type and day
+    "dashboard_budget_fact",  # 0017: Budget_Allocation splits in Campaign scope
+    "dashboard_pending_incident",  # 0017: Incidents whose facts may be stale
+    "dashboard_reconciliation_alert",  # 0017: reconciliation mismatch alerts
 }
 
 

@@ -483,3 +483,72 @@ class CampaignInclusion(StrEnum):
     """Located in scope with a status other than closed or rejected on the start date."""
     REPORTED_DURING_CAMPAIGN = "reported during campaign"
     """Located in scope and reported from the start date to the end date."""
+
+
+class FirstDetectionSource(StrEnum):
+    """How an Incident was first detected (Requirement 27.3): the Signal_Source type of its
+    earliest linked Signal, or ``report`` when its first linked item was a Report."""
+
+    REPORT = "report"
+    WAZE_ALERT = SignalSourceType.WAZE_ALERT.value
+    FLEET_TELEMATICS = SignalSourceType.FLEET_TELEMATICS.value
+    PHONE_VIBRATION = SignalSourceType.PHONE_VIBRATION.value
+    EDGE_KIT = SignalSourceType.EDGE_KIT.value
+    DRONE = SignalSourceType.DRONE.value
+
+    @property
+    def is_remote(self) -> bool:
+        """True when the Incident was first detected by a Signal rather than a Report (27.1)."""
+        return self is not FirstDetectionSource.REPORT
+
+
+class DashboardMetric(StrEnum):
+    """Additive Campaign_Metric held per Campaign and Settlement_Area by the dashboard
+    aggregation worker (design: Roll-up aggregation model; Requirements 3.5-3.9, 8.6, 27.1).
+
+    Every value is a count or a Rand amount, so a parent Geographic_Unit's value is the sum of
+    its Settlement_Areas' values. Shares, rates, medians and per-repair costs are not stored:
+    they are recomputed at each node from these sums (for example SLA compliance is
+    ``REPAIRED_WITHIN_SLA / SLA_DIVISOR``) or from the per-Incident facts.
+    """
+
+    INCIDENTS = "incidents"
+    """Campaign Incidents identified (every status)."""
+    OPEN_BACKLOG = "open backlog"
+    """Open Campaign Incidents: received, verified, assigned or scheduled."""
+    STATUS_RECEIVED = "status received"
+    STATUS_VERIFIED = "status verified"
+    STATUS_ASSIGNED = "status assigned"
+    STATUS_SCHEDULED = "status scheduled"
+    STATUS_REPAIRED = "status repaired"
+    STATUS_CLOSED = "status closed"
+    STATUS_REJECTED = "status rejected"
+    OPEN_LOW = "open Low"
+    OPEN_MEDIUM = "open Medium"
+    OPEN_HIGH = "open High"
+    OPEN_CRITICAL = "open Critical"
+    OPEN_UNGRADED = "open ungraded"
+    """Open Campaign Incidents not yet graded (3.6)."""
+    REPAIRED = "repaired"
+    """Campaign Incidents with status repaired or closed (3.8 divisor, 2.3 target)."""
+    REPAIRED_WITHIN_SLA = "repaired within SLA"
+    """Repaired or closed without an SLA_Breach mark (3.7 numerator)."""
+    SLA_DIVISOR = "repaired or SLA breached"
+    """Repaired or closed, or marked with an SLA_Breach (3.7 divisor)."""
+    SLA_BREACH = "SLA breach"
+    """Marked with an SLA_Breach (8.5), kept after repair."""
+    SLA_BREACH_OPEN = "SLA breach not repaired"
+    """Marked with an SLA_Breach and not yet repaired: the SLA breach list (8.6)."""
+    VERIFIED = "verified"
+    """Reached status verified at any time (27.1)."""
+    REMOTELY_DETECTED = "remotely detected"
+    """First detected by a Signal rather than a Report (27.1)."""
+    SPEND = "spend"
+    """Rand: Spend on the Campaign Incidents from Work_Orders closed in the Campaign period."""
+    BUDGET_ALLOCATION = "budget allocation"
+    """Rand: Budget_Allocation split amounts recorded against the Settlement_Area for
+    financial years overlapping the Campaign period."""
+
+    @property
+    def is_rand(self) -> bool:
+        return self in (DashboardMetric.SPEND, DashboardMetric.BUDGET_ALLOCATION)

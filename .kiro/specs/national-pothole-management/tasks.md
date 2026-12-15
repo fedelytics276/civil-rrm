@@ -229,7 +229,7 @@ Every property test is a single Hypothesis (Python, `@settings(max_examples=100)
     - Campaign definition validation (name, dates, scope of nation/Provinces/Municipalities, targets in range) with per-field errors; "scheduled"/"active"/"closed" transitions via Celery Beat at SAST boundaries
     - Notify Roads_Managers of Authorities owning Road_Segments in scope; participation confirmation and rejection rules; Campaign Incident inclusion rule; freeze metrics at close
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10_
-  - [ ] 11.2 Implement the dashboard aggregation worker in `services/dashboard-aggregation`
+  - [x] 11.2 Implement the dashboard aggregation worker in `services/dashboard-aggregation`
     - Kafka consumer of Incident-status-change, Work_Order-closed and budget events; Alembic migration for the aggregate table keyed by (campaign, Settlement_Area, metric), the filtered aggregate table (severity, status, source type, day), and the per-Incident fact table partitioned by campaign
     - Leaf facts at Settlement_Area level; unlocated bucket held outside the provincial tree; ≤15-minute freshness and last-updated timestamp; reconciliation Celery job alerting on mismatches
     - _Requirements: 1.6, 3.9, 3.14, 8.6_

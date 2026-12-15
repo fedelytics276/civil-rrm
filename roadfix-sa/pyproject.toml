@@ -8,6 +8,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "roadfix-campaigns",
     "roadfix-common",
+    "roadfix-dashboard-aggregation",
     "roadfix-db",
     "roadfix-dedup",
     "roadfix-edge-kit",
@@ -38,6 +39,7 @@ members = ["services/*", "edge/*", "db", "testing"]
 [tool.uv.sources]
 roadfix-campaigns = { workspace = true }
 roadfix-common = { workspace = true }
+roadfix-dashboard-aggregation = { workspace = true }
 roadfix-db = { workspace = true }
 roadfix-dedup = { workspace = true }
 roadfix-edge-kit = { workspace = true }
