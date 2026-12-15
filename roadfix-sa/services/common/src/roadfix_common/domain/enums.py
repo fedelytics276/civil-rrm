@@ -452,3 +452,34 @@ class FinanceAlertRecipient(StrEnum):
     ROADS_MANAGER = "roads manager"
     """The Authority's Roads_Manager."""
     WAR_ROOM = "war room"
+
+
+class CampaignStatus(StrEnum):
+    """Lifecycle status of a Campaign (Requirements 2.1, 2.8, 2.9)."""
+
+    SCHEDULED = "scheduled"
+    """Created with a start date after the current SAST date."""
+    ACTIVE = "active"
+    """From 00:00:00 SAST on the start date; Incidents are included (2.7)."""
+    CLOSED = "closed"
+    """After 23:59:59 SAST on the end date; Campaign_Metrics are frozen (2.8)."""
+
+
+class CampaignTargetMeasure(StrEnum):
+    """Measure of a Campaign target for one Geographic_Unit (Requirement 2.3)."""
+
+    INCIDENTS_REPAIRED = "incidents repaired"
+    """Number of Incidents repaired: a whole number from 1 to 1,000,000."""
+    MEDIAN_REPAIR_TIME = "median repair time"
+    """Median repair time of one Severity: 1 to 8,760 hours."""
+    SLA_COMPLIANCE_RATE = "SLA compliance rate"
+    """0% to 100%, to one decimal place."""
+
+
+class CampaignInclusion(StrEnum):
+    """Why an Incident is a Campaign Incident (Requirement 2.7)."""
+
+    OPEN_AT_START = "open at start"
+    """Located in scope with a status other than closed or rejected on the start date."""
+    REPORTED_DURING_CAMPAIGN = "reported during campaign"
+    """Located in scope and reported from the start date to the end date."""

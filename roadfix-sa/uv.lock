@@ -4,6 +4,7 @@ requires-python = "==3.12.*"
 
 [manifest]
 members = [
+    "roadfix-campaigns",
     "roadfix-common",
     "roadfix-db",
     "roadfix-dedup",
@@ -761,6 +762,47 @@ wheels = [
 ]
 
 [[package]]
+name = "roadfix-campaigns"
+version = "0.1.0"
+source = { editable = "services/campaigns" }
+dependencies = [
+    { name = "celery", extra = ["redis"] },
+    { name = "fastapi" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic" },
+    { name = "roadfix-common" },
+    { name = "sqlalchemy" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "hypothesis" },
+    { name = "pytest" },
+    { name = "roadfix-db" },
+    { name = "roadfix-geo-io" },
+    { name = "roadfix-testing" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "celery", extras = ["redis"], specifier = ">=5.4" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "roadfix-common", editable = "services/common" },
+    { name = "sqlalchemy", specifier = ">=2.0.36" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "hypothesis", specifier = ">=6.173" },
+    { name = "pytest", specifier = ">=9.2" },
+    { name = "roadfix-db", editable = "db" },
+    { name = "roadfix-geo-io", editable = "services/geo-io" },
+    { name = "roadfix-testing", editable = "testing" },
+]
+
+[[package]]
 name = "roadfix-common"
 version = "0.1.0"
 source = { editable = "services/common" }
@@ -1178,6 +1220,7 @@ name = "roadfix-sa"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "roadfix-campaigns" },
     { name = "roadfix-common" },
     { name = "roadfix-db" },
     { name = "roadfix-dedup" },
@@ -1202,6 +1245,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "roadfix-campaigns", editable = "services/campaigns" },
     { name = "roadfix-common", editable = "services/common" },
     { name = "roadfix-db", editable = "db" },
     { name = "roadfix-dedup", editable = "services/dedup" },

@@ -6,6 +6,7 @@ version = "0.0.0"
 description = "RoadFix SA monorepo Python workspace root"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "roadfix-campaigns",
     "roadfix-common",
     "roadfix-db",
     "roadfix-dedup",
@@ -35,6 +36,7 @@ package = false
 members = ["services/*", "edge/*", "db", "testing"]
 
 [tool.uv.sources]
+roadfix-campaigns = { workspace = true }
 roadfix-common = { workspace = true }
 roadfix-db = { workspace = true }
 roadfix-dedup = { workspace = true }

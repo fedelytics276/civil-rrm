@@ -225,7 +225,7 @@ Every property test is a single Hypothesis (Python, `@settings(max_examples=100)
     - _Requirements: 10.6, 12.7, 12.8_
 
 - [ ] 11. Implement campaigns, dashboard aggregation and the metrics API
-  - [ ] 11.1 Implement the Campaign_Manager in `services/campaigns`
+  - [x] 11.1 Implement the Campaign_Manager in `services/campaigns`
     - Campaign definition validation (name, dates, scope of nation/Provinces/Municipalities, targets in range) with per-field errors; "scheduled"/"active"/"closed" transitions via Celery Beat at SAST boundaries
     - Notify Roads_Managers of Authorities owning Road_Segments in scope; participation confirmation and rejection rules; Campaign Incident inclusion rule; freeze metrics at close
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10_

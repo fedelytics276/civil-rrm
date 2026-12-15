@@ -1,0 +1,35 @@
+[project]
+name = "roadfix-campaigns"
+version = "0.1.0"
+description = "Campaign_Manager for RoadFix SA: Campaign definitions, scope, targets, participation, status transitions and the Campaign Incident rule"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "celery[redis]>=5.4",
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "roadfix-common",
+    "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173",
+    "pytest>=9.2",
+    "roadfix-db",
+    "roadfix-geo-io",
+    "roadfix-testing",
+]
+
+[tool.uv.sources]
+roadfix-common = { workspace = true }
+roadfix-db = { workspace = true }
+roadfix-geo-io = { workspace = true }
+roadfix-testing = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roadfix_campaigns"]

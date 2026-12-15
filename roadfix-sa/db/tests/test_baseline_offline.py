@@ -69,6 +69,13 @@ LATER_TABLES = {
     "spend_line",  # 0015: Spend per Incident on a closed Work_Order
     "finance_alert",  # 0015: one-time 90% and "no budget recorded" alerts
     "finance_notification",  # 0015: finance alert notification outbox
+    "incident_status_history",  # 0016: Incident status and Severity from each change on
+    "campaign",  # 0016: Campaigns
+    "campaign_scope",  # 0016: Geographic_Units of a Campaign scope
+    "campaign_target",  # 0016: Campaign targets per Geographic_Unit
+    "campaign_participant",  # 0016: Authorities that confirmed participation
+    "campaign_notification",  # 0016: Campaign creation notice outbox
+    "campaign_incident",  # 0016: Campaign Incidents frozen at close
 }
 
 
