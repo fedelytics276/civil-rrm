@@ -1,10 +1,11 @@
 [project]
 name = "roadfix-dashboard-aggregation"
 version = "0.1.0"
-description = "Dashboard aggregation worker for RoadFix SA: Campaign_Metrics read tables at Settlement_Area level, the unlocated bucket, freshness and reconciliation"
+description = "Dashboard aggregation worker for RoadFix SA: Campaign_Metrics read tables at Settlement_Area level, the unlocated bucket, freshness, reconciliation and the Campaign_Dashboard metrics API"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "celery[redis]>=5.4",
+    "fastapi>=0.115",
     "psycopg[binary]>=3.2",
     "pydantic>=2.10",
     "roadfix-campaigns",

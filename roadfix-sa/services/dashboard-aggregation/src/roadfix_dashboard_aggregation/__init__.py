@@ -9,16 +9,34 @@ Requirements 1.6, 3.9, 3.14, 8.6).
   reconciliation with alerts, and reads for the metrics API.
 * :mod:`~roadfix_dashboard_aggregation.consumer` and :mod:`~roadfix_dashboard_aggregation.tasks`:
   the Event_Bus consumer and the Celery Beat timers.
+* :mod:`~roadfix_dashboard_aggregation.road_length`: paved road length per Settlement_Area for
+  the backlog density map.
+* The metrics API ``GET /campaigns/{id}/metrics`` (Requirements 3.1-3.17, 8.6):
+  :mod:`~roadfix_dashboard_aggregation.drilldown` (pure: derived metrics, targets, map bands,
+  CSV), :mod:`~roadfix_dashboard_aggregation.metrics_service` (closure roll-ups, filters,
+  jurisdiction, SLA breach list) and :mod:`~roadfix_dashboard_aggregation.api` (endpoints).
 
-The database side is Alembic revision ``0017`` in ``db/migrations``.
+The database side is Alembic revisions ``0017`` and ``0018`` in ``db/migrations``.
 """
 
+from roadfix_dashboard_aggregation.api import create_metrics_router
 from roadfix_dashboard_aggregation.consumer import (
     TOPICS,
     ConsumeResult,
     DashboardEventConsumer,
     MessageOutcome,
     create_kafka_consumer,
+)
+from roadfix_dashboard_aggregation.drilldown import (
+    NO_DATA,
+    NO_TARGET,
+    CampaignMetricsView,
+    MetricsFilters,
+    SlaBreach,
+    TargetResult,
+    UnitMetrics,
+    UnitView,
+    unit_metrics,
 )
 from roadfix_dashboard_aggregation.metrics import (
     FACT_METRICS,
@@ -29,6 +47,13 @@ from roadfix_dashboard_aggregation.metrics import (
     fact_contribution,
     sum_metrics,
 )
+from roadfix_dashboard_aggregation.metrics_service import (
+    CampaignMetricsService,
+    CampaignNotStarted,
+    GeographicUnitNotFound,
+    MetricsUnavailable,
+)
+from roadfix_dashboard_aggregation.road_length import RoadLengthRefreshResult
 from roadfix_dashboard_aggregation.service import (
     DASHBOARD_ACTOR,
     AggregateState,
@@ -46,23 +71,38 @@ __all__ = [
     "DASHBOARD_ACTOR",
     "FACT_METRICS",
     "LEAF_METRICS",
+    "NO_DATA",
+    "NO_TARGET",
     "TOPICS",
     "UNLOCATED_METRICS",
     "AggregateState",
+    "CampaignMetricsService",
+    "CampaignMetricsView",
+    "CampaignNotStarted",
     "ConsumeResult",
     "DashboardAggregationService",
     "DashboardEventConsumer",
     "DeliverySweepResult",
+    "GeographicUnitNotFound",
     "InMemoryReconciliationNotifier",
     "IncidentFact",
     "IncidentRefreshResult",
     "MessageOutcome",
+    "MetricsFilters",
+    "MetricsUnavailable",
     "ReconciliationAlert",
     "ReconciliationNotifier",
     "ReconciliationResult",
     "RefreshSweepResult",
+    "RoadLengthRefreshResult",
+    "SlaBreach",
+    "TargetResult",
+    "UnitMetrics",
+    "UnitView",
     "add_metrics",
     "create_kafka_consumer",
+    "create_metrics_router",
     "fact_contribution",
     "sum_metrics",
+    "unit_metrics",
 ]

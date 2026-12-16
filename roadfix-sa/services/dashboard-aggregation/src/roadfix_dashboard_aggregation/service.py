@@ -70,6 +70,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from roadfix_dashboard_aggregation import queries as q
 from roadfix_dashboard_aggregation.metrics import IncidentFact
+from roadfix_dashboard_aggregation.road_length import RoadLengthRefreshResult, refresh_road_lengths
 
 logger = logging.getLogger(__name__)
 
@@ -754,6 +755,12 @@ class DashboardAggregationService:
                 session.execute(_ALERT_DELIVERED, {"id": alert.alert_id, "now": self._audit.clock.now()})
                 delivered += 1
         return DeliverySweepResult(delivered=delivered, failed=failed)
+
+    # -- paved road length (revision 0018) ------------------------------------------------------
+
+    def refresh_road_lengths(self) -> RoadLengthRefreshResult:
+        """Beat job: re-measure the paved road length of every Settlement_Area (3.11)."""
+        return refresh_road_lengths(self._factory, self._audit.clock.now())
 
     # -- reads (for the metrics API and the Authority_Dashboard) --------------------------------
 

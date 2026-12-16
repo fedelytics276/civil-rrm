@@ -6,6 +6,8 @@
 * ``reconcile`` (hourly): compares the read tables with what they are derived from, rebuilds
   and alerts on any mismatch.
 * ``deliver_alerts`` (every 60 s): retries delivery of reconciliation alerts.
+* ``road_lengths`` (daily): re-measures the paved road length per Settlement_Area for the
+  backlog density map (3.11).
 
 Tasks hold no logic; concurrent runs are safe (per-Campaign advisory locks and ``SKIP LOCKED``
 delivery).
@@ -36,8 +38,10 @@ logger = logging.getLogger(__name__)
 REFRESH_TASK = "roadfix.dashboard.refresh"
 RECONCILE_TASK = "roadfix.dashboard.reconcile"
 DELIVER_ALERTS_TASK = "roadfix.dashboard.deliver_alerts"
+ROAD_LENGTHS_TASK = "roadfix.dashboard.road_lengths"
 REFRESH_INTERVAL = timedelta(seconds=60)
 RECONCILE_INTERVAL = timedelta(hours=1)
+ROAD_LENGTHS_INTERVAL = timedelta(days=1)
 BROKER_URL_ENV = "ROADFIX_CELERY_BROKER_URL"
 
 _RETRY: dict[str, Any] = {
@@ -84,9 +88,11 @@ class DashboardTasks:
         self.refresh = _register(app, REFRESH_TASK, service.refresh)
         self.reconcile = _register(app, RECONCILE_TASK, service.reconcile)
         self.deliver_alerts = _register(app, DELIVER_ALERTS_TASK, service.deliver_alerts)
+        self.road_lengths = _register(app, ROAD_LENGTHS_TASK, service.refresh_road_lengths)
         _schedule(app, REFRESH_TASK, refresh_interval)
         _schedule(app, RECONCILE_TASK, reconcile_interval)
         _schedule(app, DELIVER_ALERTS_TASK, refresh_interval)
+        _schedule(app, ROAD_LENGTHS_TASK, ROAD_LENGTHS_INTERVAL)
 
     def subscribe(
         self,
@@ -115,6 +121,7 @@ __all__ = [
     "DELIVER_ALERTS_TASK",
     "RECONCILE_TASK",
     "REFRESH_TASK",
+    "ROAD_LENGTHS_TASK",
     "DashboardTasks",
     "create_worker_app",
 ]

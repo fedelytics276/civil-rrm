@@ -65,6 +65,8 @@ class Permission(StrEnum):
     CAMPAIGN_CREATE = "campaign:create"
     CAMPAIGN_PARTICIPATION_CONFIRM = "campaign:participation:confirm"
     AUTHORITY_DASHBOARD_READ = "authority_dashboard:read"
+    CAMPAIGN_DASHBOARD_READ = "campaign_dashboard:read"
+    """Campaign_Metrics; an own-Authority grant limits units below Province to the jurisdiction (3.15)."""
 
     # Audit_Log
     AUDIT_LOG_READ = "audit_log:read"
@@ -147,6 +149,7 @@ _ROLE_PERMISSIONS: dict[Role, dict[Permission, Scope]] = {
         P.REPAIR_COST_READ: _OWN_AUTHORITY,
         P.CAMPAIGN_PARTICIPATION_CONFIRM: _OWN_AUTHORITY,
         P.AUTHORITY_DASHBOARD_READ: _OWN_AUTHORITY,
+        P.CAMPAIGN_DASHBOARD_READ: _OWN_AUTHORITY,
     },
     Role.INSPECTOR: {
         # Which repairs need inspection is decided by the QA_Service, not by IAM.
@@ -169,6 +172,7 @@ _ROLE_PERMISSIONS: dict[Role, dict[Permission, Scope]] = {
         P.INCIDENT_AUTHORITY_ASSIGN: _ANY,
         P.ESCALATION_READ: _ANY,
         P.AUTHORITY_DASHBOARD_READ: _ANY,
+        P.CAMPAIGN_DASHBOARD_READ: _ANY,
     },
     Role.AUDITOR: {
         P.INCIDENT_READ: _ANY,
@@ -178,6 +182,7 @@ _ROLE_PERMISSIONS: dict[Role, dict[Permission, Scope]] = {
         P.REPAIR_COST_READ: _ANY,
         P.AUDIT_LOG_READ: _ANY,
         P.AUTHORITY_DASHBOARD_READ: _ANY,
+        P.CAMPAIGN_DASHBOARD_READ: _ANY,
     },
     Role.PLATFORM_ADMINISTRATOR: {
         P.USER_ACCOUNT_READ: _ANY,
@@ -189,6 +194,7 @@ _ROLE_PERMISSIONS: dict[Role, dict[Permission, Scope]] = {
         P.ROAD_OWNERSHIP_MAP_MANAGE: _ANY,
         P.SIGNAL_SOURCE_MANAGE: _ANY,
         P.AUTHORITY_DASHBOARD_READ: _ANY,
+        P.CAMPAIGN_DASHBOARD_READ: _ANY,
     },
     Role.DRONE_OPERATOR: {
         P.FLIGHT_REQUEST_READ: Scope.OWN_RECORDS,

@@ -846,6 +846,7 @@ version = "0.1.0"
 source = { editable = "services/dashboard-aggregation" }
 dependencies = [
     { name = "celery", extra = ["redis"] },
+    { name = "fastapi" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "roadfix-campaigns" },
@@ -865,6 +866,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.4" },
+    { name = "fastapi", specifier = ">=0.115" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "roadfix-campaigns", editable = "services/campaigns" },

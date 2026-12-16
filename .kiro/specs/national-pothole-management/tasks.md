@@ -224,7 +224,7 @@ Every property test is a single Hypothesis (Python, `@settings(max_examples=100)
   - [ ]* 10.12 Write unit tests for cold-mix follow-up, 90% alert and no-budget flag
     - _Requirements: 10.6, 12.7, 12.8_
 
-- [ ] 11. Implement campaigns, dashboard aggregation and the metrics API
+- [x] 11. Implement campaigns, dashboard aggregation and the metrics API
   - [x] 11.1 Implement the Campaign_Manager in `services/campaigns`
     - Campaign definition validation (name, dates, scope of nation/Provinces/Municipalities, targets in range) with per-field errors; "scheduled"/"active"/"closed" transitions via Celery Beat at SAST boundaries
     - Notify Roads_Managers of Authorities owning Road_Segments in scope; participation confirmation and rejection rules; Campaign Incident inclusion rule; freeze metrics at close
@@ -233,7 +233,7 @@ Every property test is a single Hypothesis (Python, `@settings(max_examples=100)
     - Kafka consumer of Incident-status-change, Work_Order-closed and budget events; Alembic migration for the aggregate table keyed by (campaign, Settlement_Area, metric), the filtered aggregate table (severity, status, source type, day), and the per-Incident fact table partitioned by campaign
     - Leaf facts at Settlement_Area level; unlocated bucket held outside the provincial tree; ≤15-minute freshness and last-updated timestamp; reconciliation Celery job alerting on mismatches
     - _Requirements: 1.6, 3.9, 3.14, 8.6_
-  - [ ] 11.3 Implement the metrics API `GET /campaigns/{id}/metrics`
+  - [x] 11.3 Implement the metrics API `GET /campaigns/{id}/metrics`
     - Additive metrics summed via the closure table (Province = Metro + Local, District = its Locals, national = Provinces + unlocated); non-additive metrics recomputed from node facts; "no data" for zero divisors
     - Status counts, Severity mix with ungraded count, SLA compliance, budget/spend/cost per repair, targets with variance or "no target", backlog per 100 km map bands, filters, jurisdiction limits below Province, CSV export, SLA breach list
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.15, 3.16, 8.6_

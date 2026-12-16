@@ -43,7 +43,13 @@ from roadfix_dashboard_aggregation import (
     fact_contribution,
     sum_metrics,
 )
-from roadfix_dashboard_aggregation.tasks import DELIVER_ALERTS_TASK, RECONCILE_TASK, REFRESH_TASK, DashboardTasks
+from roadfix_dashboard_aggregation.tasks import (
+    DELIVER_ALERTS_TASK,
+    RECONCILE_TASK,
+    REFRESH_TASK,
+    ROAD_LENGTHS_TASK,
+    DashboardTasks,
+)
 from roadfix_db.seed import load_geographic_seed
 from roadfix_geo_io.importer import GeoExchangeService
 from sqlalchemy import Connection, text
@@ -619,7 +625,7 @@ def test_kafka_loop_handles_commits_and_skips_bad_messages(
 def test_tasks_register_beat_timers(service: DashboardAggregationService):
     app = Celery("test-dashboard")
     tasks = DashboardTasks(app, service)
-    assert set(app.conf.beat_schedule) == {REFRESH_TASK, RECONCILE_TASK, DELIVER_ALERTS_TASK}
+    assert set(app.conf.beat_schedule) == {REFRESH_TASK, RECONCILE_TASK, DELIVER_ALERTS_TASK, ROAD_LENGTHS_TASK}
     assert app.conf.beat_schedule[REFRESH_TASK]["schedule"] == 60.0
     assert app.conf.beat_schedule[RECONCILE_TASK]["schedule"] == 3600.0
     assert tasks.refresh.name == REFRESH_TASK

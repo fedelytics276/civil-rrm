@@ -84,6 +84,7 @@ LATER_TABLES = {
     "dashboard_budget_fact",  # 0017: Budget_Allocation splits in Campaign scope
     "dashboard_pending_incident",  # 0017: Incidents whose facts may be stale
     "dashboard_reconciliation_alert",  # 0017: reconciliation mismatch alerts
+    "dashboard_road_length",  # 0018: paved road length per Settlement_Area
 }
 
 
