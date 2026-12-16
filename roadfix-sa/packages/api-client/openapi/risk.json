@@ -1,0 +1,530 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Risk_Engine planning",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/planning/ranked-incidents": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Open Incidents of an Authority ranked by descending Risk_Score",
+        "operationId": "ranked_incidents_planning_ranked_incidents_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedIncidentList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-packages": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Create a work package of 2 to 200 open Incidents within a distance of each other",
+        "operationId": "create_work_package_work_packages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkPackageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkPackage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/work-packages/{work_package_id}": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "A work package",
+        "operationId": "work_package_work_packages__work_package_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_package_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Work Package Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkPackage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "RankedIncident": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Score"
+          },
+          "risk_partial": {
+            "type": "boolean",
+            "title": "Risk Partial"
+          },
+          "risk_missing_factors": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFactor"
+            },
+            "type": "array",
+            "title": "Risk Missing Factors"
+          },
+          "risk_calculated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Calculated At"
+          },
+          "risk_recalculation_pending": {
+            "type": "boolean",
+            "title": "Risk Recalculation Pending"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reported At"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "work_package_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Package Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "incident_id",
+          "status",
+          "severity",
+          "risk_score",
+          "risk_partial",
+          "risk_missing_factors",
+          "risk_calculated_at",
+          "risk_recalculation_pending",
+          "reported_at",
+          "longitude",
+          "latitude",
+          "work_package_id"
+        ],
+        "title": "RankedIncident",
+        "description": "One row of the Roads_Manager's ranked list."
+      },
+      "RankedIncidentList": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RankedIncident"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id",
+          "total",
+          "items"
+        ],
+        "title": "RankedIncidentList"
+      },
+      "RiskFactor": {
+        "type": "string",
+        "enum": [
+          "severity",
+          "traffic_volume",
+          "road_class",
+          "speed_limit",
+          "proximity_schools",
+          "proximity_clinics",
+          "proximity_freight_routes",
+          "damage_reports"
+        ],
+        "title": "RiskFactor",
+        "description": "Risk_Score factors (Requirement 9.1), each with a configurable weight."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkPackage": {
+        "properties": {
+          "work_package_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Package Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkPackageStatus"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "incident_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Incident Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "work_package_id",
+          "authority_id",
+          "status",
+          "distance_m",
+          "created_by",
+          "created_at",
+          "closed_at",
+          "incident_ids"
+        ],
+        "title": "WorkPackage"
+      },
+      "WorkPackageRequest": {
+        "properties": {
+          "incident_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Incident Ids"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WorkPackageRequest",
+        "description": "A Roads_Manager's selection for a work package (9.6).\n\nThe bounds are checked by :func:`validate_work_package_request` so the error names each\nfailing field. ``authority_id`` defaults to the Authority of the caller's role binding."
+      },
+      "WorkPackageStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "title": "WorkPackageStatus",
+        "description": "State of a work package (Requirements 9.6, 9.8).\n\nA work package is ``OPEN`` from creation until it is closed; an Incident may be in at most\none open work package (9.8)."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

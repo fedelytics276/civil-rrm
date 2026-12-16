@@ -1,0 +1,433 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Dedup_Service and triage",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/incidents/merge": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Merge two Incidents into the selected surviving Incident",
+        "operationId": "merge_incidents_incidents_merge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeIncidentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentMergeOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/incidents/{incident_id}/verify": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Verify a received Incident and grade its Severity",
+        "operationId": "verify_incident_incidents__incident_id__verify_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIncidentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentTriageOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidents/{incident_id}/reject": {
+      "post": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Reject an Incident with a reason",
+        "operationId": "reject_incident_incidents__incident_id__reject_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectIncidentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentTriageOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentMergeOutcome": {
+        "properties": {
+          "surviving_incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Surviving Incident Id"
+          },
+          "duplicate_incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Duplicate Incident Id"
+          },
+          "surviving_status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "linked_report_count": {
+            "type": "integer",
+            "title": "Linked Report Count"
+          },
+          "moved_report_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Moved Report Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "surviving_incident_id",
+          "duplicate_incident_id",
+          "surviving_status",
+          "linked_report_count",
+          "moved_report_ids"
+        ],
+        "title": "IncidentMergeOutcome"
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "IncidentTriageOutcome": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "previous_status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RejectionReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linked_report_count": {
+            "type": "integer",
+            "title": "Linked Report Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "previous_status",
+          "status",
+          "severity",
+          "rejection_reason",
+          "linked_report_count"
+        ],
+        "title": "IncidentTriageOutcome"
+      },
+      "MergeIncidentsRequest": {
+        "properties": {
+          "incident_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Ids"
+          },
+          "surviving_incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surviving Incident Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MergeIncidentsRequest",
+        "description": "The two Incidents to merge and the one that survives (Requirement 5.7)."
+      },
+      "RejectIncidentRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RejectIncidentRequest",
+        "description": "Rejection with a reason; validated by :class:`TriageService` (Requirement 5.8)."
+      },
+      "RejectionReason": {
+        "type": "string",
+        "enum": [
+          "not a pothole",
+          "duplicate",
+          "private property",
+          "other road defect"
+        ],
+        "title": "RejectionReason",
+        "description": "Reason a Triage_Officer gives when rejecting an Incident or a Candidate_Incident.\n\n``OTHER_ROAD_DEFECT`` is valid only for Candidate_Incidents (Requirement 24.9); an\nIncident may only be rejected with the first three reasons (Requirements 5.5, 5.8)."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifyIncidentRequest": {
+        "properties": {
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VerifyIncidentRequest",
+        "description": "Verification with a Severity; validated by :class:`TriageService` (Requirement 5.9)."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

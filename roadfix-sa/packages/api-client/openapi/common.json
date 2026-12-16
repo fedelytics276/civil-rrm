@@ -1,0 +1,978 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA platform (auth, audit, configuration)",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The signed-in caller's roles and Authorities",
+        "operationId": "me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrincipalView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/auth/sign-in-events": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Record a multi-factor sign-in outcome",
+        "operationId": "sign_in_event_auth_sign_in_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInDecision"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/audit/integrity": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Check the Audit_Log hash chain",
+        "description": "Report whether the chain is intact, the entries checked and the first broken entry.",
+        "operationId": "audit_integrity_audit_integrity_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/authorities/{authority_id}/config": {
+      "get": {
+        "tags": [
+          "configuration"
+        ],
+        "summary": "Get Config",
+        "operationId": "get_config_authorities__authority_id__config_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorityConfigOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "configuration"
+        ],
+        "summary": "Save Config",
+        "operationId": "save_config_authorities__authority_id__config_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Value names to new values; null clears a value",
+                "title": "Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorityConfigOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config/routing-blocked": {
+      "get": {
+        "tags": [
+          "configuration"
+        ],
+        "summary": "Routing Blocked",
+        "operationId": "routing_blocked_config_routing_blocked_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoutingStatusOut"
+                  },
+                  "type": "array",
+                  "title": "Response Routing Blocked Config Routing Blocked Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthorityConfigOut": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "configured": {
+            "$ref": "#/components/schemas/AuthorityConfigValues"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/EffectiveConfig"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingStatusOut"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authority_id",
+          "version",
+          "configured",
+          "effective",
+          "routing",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "AuthorityConfigOut"
+      },
+      "AuthorityConfigValues": {
+        "properties": {
+          "acknowledgement_sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgement Sla Hours"
+          },
+          "repair_sla_low_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla Low Hours"
+          },
+          "repair_sla_medium_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla Medium Hours"
+          },
+          "repair_sla_high_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla High Hours"
+          },
+          "repair_sla_critical_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla Critical Hours"
+          },
+          "merge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merge Distance M"
+          },
+          "inspection_sample_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Sample Rate Pct"
+          },
+          "warranty_period_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Period Months"
+          },
+          "risk_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/RiskFactor"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Weights"
+          },
+          "proximity_distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximity Distance M"
+          },
+          "signal_source_rate_limit_per_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal Source Rate Limit Per S"
+          },
+          "review_threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Threshold"
+          },
+          "auto_verify_threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Verify Threshold"
+          },
+          "auto_verification_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Verification Enabled"
+          },
+          "waiting_period_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Period Days"
+          },
+          "expiry_period_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Period Days"
+          },
+          "detection_gap_fraction_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Gap Fraction Pct"
+          },
+          "raw_imagery_retention_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Imagery Retention Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AuthorityConfigValues",
+        "description": "The values an Authority has configured; ``None`` means not configured."
+      },
+      "EffectiveConfig": {
+        "properties": {
+          "acknowledgement_sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgement Sla Hours"
+          },
+          "repair_sla_low_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla Low Hours"
+          },
+          "repair_sla_medium_hours": {
+            "type": "integer",
+            "title": "Repair Sla Medium Hours"
+          },
+          "repair_sla_high_hours": {
+            "type": "integer",
+            "title": "Repair Sla High Hours"
+          },
+          "repair_sla_critical_hours": {
+            "type": "integer",
+            "title": "Repair Sla Critical Hours"
+          },
+          "merge_distance_m": {
+            "type": "number",
+            "title": "Merge Distance M"
+          },
+          "inspection_sample_rate_pct": {
+            "type": "number",
+            "title": "Inspection Sample Rate Pct"
+          },
+          "warranty_period_months": {
+            "type": "integer",
+            "title": "Warranty Period Months"
+          },
+          "risk_weights": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/RiskFactor"
+            },
+            "type": "object",
+            "title": "Risk Weights"
+          },
+          "proximity_distance_m": {
+            "type": "integer",
+            "title": "Proximity Distance M"
+          },
+          "signal_source_rate_limit_per_s": {
+            "type": "integer",
+            "title": "Signal Source Rate Limit Per S"
+          },
+          "review_threshold": {
+            "type": "integer",
+            "title": "Review Threshold"
+          },
+          "auto_verify_threshold": {
+            "type": "integer",
+            "title": "Auto Verify Threshold"
+          },
+          "auto_verification_enabled": {
+            "type": "boolean",
+            "title": "Auto Verification Enabled"
+          },
+          "waiting_period_days": {
+            "type": "integer",
+            "title": "Waiting Period Days"
+          },
+          "expiry_period_days": {
+            "type": "integer",
+            "title": "Expiry Period Days"
+          },
+          "detection_gap_fraction_pct": {
+            "type": "number",
+            "title": "Detection Gap Fraction Pct"
+          },
+          "raw_imagery_retention_days": {
+            "type": "integer",
+            "title": "Raw Imagery Retention Days"
+          },
+          "defaulted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Defaulted"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acknowledgement_sla_hours",
+          "repair_sla_low_hours",
+          "repair_sla_medium_hours",
+          "repair_sla_high_hours",
+          "repair_sla_critical_hours",
+          "merge_distance_m",
+          "inspection_sample_rate_pct",
+          "warranty_period_months",
+          "risk_weights",
+          "proximity_distance_m",
+          "signal_source_rate_limit_per_s",
+          "review_threshold",
+          "auto_verify_threshold",
+          "auto_verification_enabled",
+          "waiting_period_days",
+          "expiry_period_days",
+          "detection_gap_fraction_pct",
+          "raw_imagery_retention_days",
+          "defaulted",
+          "missing"
+        ],
+        "title": "EffectiveConfig",
+        "description": "The configuration that applies: configured values, else the Platform defaults.\n\n``acknowledgement_sla_hours`` and ``repair_sla_low_hours`` have no default and stay\n``None`` until configured; ``missing`` then names them and routing is blocked (18.7)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IntegrityReport": {
+        "properties": {
+          "intact": {
+            "type": "boolean",
+            "title": "Intact"
+          },
+          "entries_checked": {
+            "type": "integer",
+            "title": "Entries Checked"
+          },
+          "first_broken_entry_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Broken Entry Id"
+          },
+          "first_broken_entry_timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Broken Entry Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intact",
+          "entries_checked"
+        ],
+        "title": "IntegrityReport",
+        "description": "Result of the Audit_Log integrity check (Requirement 16.3)."
+      },
+      "MissingValueOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "allowed_range": {
+            "type": "string",
+            "title": "Allowed Range"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "allowed_range"
+        ],
+        "title": "MissingValueOut"
+      },
+      "PrincipalView": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "bindings": {
+            "items": {
+              "$ref": "#/components/schemas/RoleBindingView"
+            },
+            "type": "array",
+            "title": "Bindings"
+          },
+          "mfa": {
+            "type": "boolean",
+            "title": "Mfa"
+          },
+          "requires_mfa": {
+            "type": "boolean",
+            "title": "Requires Mfa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "roles",
+          "bindings",
+          "mfa",
+          "requires_mfa"
+        ],
+        "title": "PrincipalView",
+        "description": "The caller as the services see them for this request."
+      },
+      "RiskFactor": {
+        "type": "string",
+        "enum": [
+          "severity",
+          "traffic_volume",
+          "road_class",
+          "speed_limit",
+          "proximity_schools",
+          "proximity_clinics",
+          "proximity_freight_routes",
+          "damage_reports"
+        ],
+        "title": "RiskFactor",
+        "description": "Risk_Score factors (Requirement 9.1), each with a configurable weight."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "public_reporter",
+          "triage_officer",
+          "roads_manager",
+          "inspector",
+          "contractor",
+          "war_room_operator",
+          "auditor",
+          "platform_administrator",
+          "drone_operator",
+          "information_officer",
+          "model_reviewer"
+        ],
+        "title": "Role",
+        "description": "The 11 Platform roles (Requirements 17.1 and 28.1)."
+      },
+      "RoleBindingView": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "contractor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractor Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "RoleBindingView",
+        "description": "One role held by the caller and the Authority or Contractor it is limited to."
+      },
+      "RoutingStatusOut": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingValueOut"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authority_id",
+          "blocked",
+          "missing"
+        ],
+        "title": "RoutingStatusOut"
+      },
+      "SignInDecision": {
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/SignInOutcome"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowed",
+          "outcome",
+          "consecutive_failures"
+        ],
+        "title": "SignInDecision"
+      },
+      "SignInEvent": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "mfa_failed"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject",
+          "outcome"
+        ],
+        "title": "SignInEvent",
+        "description": "A multi-factor sign-in outcome reported by the identity provider."
+      },
+      "SignInOutcome": {
+        "type": "string",
+        "enum": [
+          "success",
+          "mfa_failed",
+          "account_locked"
+        ],
+        "title": "SignInOutcome"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

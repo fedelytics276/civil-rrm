@@ -1,0 +1,754 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA QA_Service",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/inspections/{incident_id}/result": {
+      "post": {
+        "tags": [
+          "quality assurance"
+        ],
+        "summary": "Record the pass or fail of an Incident's pending inspection",
+        "operationId": "record_inspection_inspections__incident_id__result_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inspections/pending": {
+      "get": {
+        "tags": [
+          "quality assurance"
+        ],
+        "summary": "Inspections waiting for a result",
+        "operationId": "pending_inspections_inspections_pending_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inspection"
+                  },
+                  "title": "Response Pending Inspections Inspections Pending Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/authorities/{authority_id}/inspections/overdue": {
+      "get": {
+        "tags": [
+          "quality assurance"
+        ],
+        "summary": "The Authority's \"inspection overdue\" Incidents",
+        "operationId": "overdue_inspections_authorities__authority_id__inspections_overdue_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inspection"
+                  },
+                  "title": "Response Overdue Inspections Authorities  Authority Id  Inspections Overdue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/warranty/failure-rates": {
+      "get": {
+        "tags": [
+          "quality assurance"
+        ],
+        "summary": "Warranty failure rates",
+        "operationId": "failure_rates_warranty_failure_rates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FailureRateGrouping",
+              "default": "authority"
+            }
+          },
+          {
+            "name": "authority_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "contractor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contractor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureRateReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FailureRateGrouping": {
+        "type": "string",
+        "enum": [
+          "authority",
+          "contractor",
+          "geographic_unit"
+        ],
+        "title": "FailureRateGrouping"
+      },
+      "FailureRateReport": {
+        "properties": {
+          "group_by": {
+            "$ref": "#/components/schemas/FailureRateGrouping"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "contractor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractor Id"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FailureRateRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_by",
+          "start",
+          "end",
+          "authority_id",
+          "contractor_id",
+          "rows"
+        ],
+        "title": "FailureRateReport"
+      },
+      "FailureRateRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "repairs": {
+            "type": "integer",
+            "title": "Repairs"
+          },
+          "failed_repairs": {
+            "type": "integer",
+            "title": "Failed Repairs"
+          },
+          "failure_rate_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Rate Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "repairs",
+          "failed_repairs",
+          "failure_rate_pct"
+        ],
+        "title": "FailureRateRow",
+        "description": "The warranty failure rate of one Authority, Contractor or Geographic_Unit (11.8)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "Inspection": {
+        "properties": {
+          "inspection_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Inspection Id"
+          },
+          "work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Order Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "contractor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Contractor Id"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selection": {
+            "$ref": "#/components/schemas/InspectionSelection"
+          },
+          "selected_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Selected At"
+          },
+          "work_order_closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Work Order Closed At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InspectionStatus"
+          },
+          "result_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result At"
+          },
+          "inspector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspector"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue",
+            "default": false
+          },
+          "failure_photo_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failure Photo Keys",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inspection_id",
+          "work_order_id",
+          "incident_id",
+          "authority_id",
+          "contractor_id",
+          "severity",
+          "selection",
+          "selected_at",
+          "work_order_closed_at",
+          "due_at",
+          "status"
+        ],
+        "title": "Inspection"
+      },
+      "InspectionOutcome": {
+        "properties": {
+          "inspection": {
+            "$ref": "#/components/schemas/Inspection"
+          },
+          "incident_status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "warranty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarrantyStart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rework_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rework Id"
+          },
+          "rework_contractor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rework Contractor Id"
+          },
+          "rework_repair_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rework Repair Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inspection",
+          "incident_status"
+        ],
+        "title": "InspectionOutcome",
+        "description": "A recorded result: the inspection, and the warranty (pass) or rework (fail) it led to."
+      },
+      "InspectionSelection": {
+        "type": "string",
+        "enum": [
+          "High or Critical",
+          "sampled",
+          "severity unknown"
+        ],
+        "title": "InspectionSelection",
+        "description": "Why the QA_Service selected a repaired Incident for inspection (Requirement 11.1)."
+      },
+      "InspectionStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "passed",
+          "failed"
+        ],
+        "title": "InspectionStatus",
+        "description": "State of an independent inspection of one repair (Requirements 11.1, 11.3, 11.4)."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WarrantyStart": {
+        "properties": {
+          "warranty_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warranty Id"
+          },
+          "work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Order Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "start_cause": {
+            "$ref": "#/components/schemas/WarrantyStartCause"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Expires On"
+          },
+          "period_months": {
+            "type": "integer",
+            "title": "Period Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "warranty_id",
+          "work_order_id",
+          "incident_id",
+          "start_cause",
+          "starts_on",
+          "expires_on",
+          "period_months"
+        ],
+        "title": "WarrantyStart"
+      },
+      "WarrantyStartCause": {
+        "type": "string",
+        "enum": [
+          "closed without inspection",
+          "inspection passed"
+        ],
+        "title": "WarrantyStartCause",
+        "description": "What started a repair's Warranty_Period (Requirements 11.2, 11.3)."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

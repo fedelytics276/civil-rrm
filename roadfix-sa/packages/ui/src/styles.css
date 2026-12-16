@@ -1,0 +1,50 @@
+/* Base styles for @roadfix/ui components. Import once: `import '@roadfix/ui/styles.css'`. */
+
+.roadfix-map {
+  width: 100%;
+  min-height: 24rem;
+}
+
+.roadfix-no-data {
+  color: #595959; /* 7:1 on white */
+  font-style: italic;
+}
+
+.roadfix-metric-card {
+  border: 1px solid #c4c4c4;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: #fff;
+}
+
+.roadfix-metric-card__label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.roadfix-metric-card__value {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+}
+
+.roadfix-metric-card__detail {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.roadfix-alert {
+  border-left: 0.25rem solid #1d4f91;
+  padding: 0.75rem 1rem;
+  background: #eef3fa;
+}
+
+.roadfix-alert--error {
+  border-left-color: #a4262c;
+  background: #fbeeee;
+}
+
+.roadfix-alert__title {
+  margin: 0;
+  font-weight: 600;
+}

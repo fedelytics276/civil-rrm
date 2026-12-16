@@ -1,0 +1,38 @@
+{
+  "name": "@roadfix/portal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RoadFix SA portal: Campaign_Dashboard, Authority_Dashboard, War Room, triage and administrator pages",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@roadfix/api-client": "workspace:*",
+    "@roadfix/ui": "workspace:*",
+    "jose": "6.3.1",
+    "maplibre-gl": "6.22.0",
+    "next": "16.5.2",
+    "openid-client": "6.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "16.5.2",
+    "@roadfix/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}

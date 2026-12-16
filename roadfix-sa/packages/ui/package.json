@@ -8,19 +8,32 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./src/styles.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "src/styles.css"],
+  "sideEffects": ["*.css"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run"
   },
+  "dependencies": {
+    "maplibre-gl": "6.22.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
   "devDependencies": {
     "@roadfix/config": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
     "fast-check": "4.11.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "~6.0.3",
     "vitest": "5.1.2"
   }

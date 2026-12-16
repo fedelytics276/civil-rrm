@@ -1,0 +1,576 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Escalation_Service",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/incidents/{incident_id}/acknowledgement": {
+      "post": {
+        "tags": [
+          "escalation"
+        ],
+        "summary": "Acknowledge an Incident assigned to your Authority",
+        "operationId": "acknowledge_incidents__incident_id__acknowledgement_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acknowledgement"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidents/{incident_id}/escalation": {
+      "get": {
+        "tags": [
+          "escalation"
+        ],
+        "summary": "Acknowledgement, escalation tier and SLA_Breach of an Incident",
+        "operationId": "incident_escalation_incidents__incident_id__escalation_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentEscalationStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/escalations/war-room": {
+      "get": {
+        "tags": [
+          "escalation"
+        ],
+        "summary": "Unacknowledged Incidents escalated to the War_Room, oldest escalation first",
+        "operationId": "war_room_queue_escalations_war_room_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarRoomEscalationQueue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Acknowledgement": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Assigned At"
+          },
+          "acknowledged_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Acknowledged At"
+          },
+          "acknowledged_by": {
+            "type": "string",
+            "title": "Acknowledged By"
+          },
+          "escalation_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EscalationTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "already_acknowledged": {
+            "type": "boolean",
+            "title": "Already Acknowledged",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "authority_id",
+          "assigned_at",
+          "acknowledged_at",
+          "acknowledged_by",
+          "escalation_tier"
+        ],
+        "title": "Acknowledgement"
+      },
+      "EscalationRecord": {
+        "properties": {
+          "tier": {
+            "$ref": "#/components/schemas/EscalationTier"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Assigned At"
+          },
+          "acknowledgement_sla_hours": {
+            "type": "integer",
+            "title": "Acknowledgement Sla Hours"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "escalated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Escalated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tier",
+          "authority_id",
+          "assigned_at",
+          "acknowledgement_sla_hours",
+          "due_at",
+          "escalated_at"
+        ],
+        "title": "EscalationRecord"
+      },
+      "EscalationTier": {
+        "type": "string",
+        "enum": [
+          "roads manager",
+          "head of department",
+          "war room"
+        ],
+        "title": "EscalationTier",
+        "description": "Acknowledgement escalation tier of an unacknowledged assigned Incident (Requirements 8.2-8.4).\n\nTier ``n`` falls due ``n`` acknowledgement SLA periods after the current assignment."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentEscalationStatus": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "assigned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned At"
+          },
+          "acknowledgement_sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgement Sla Hours"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "escalation_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EscalationTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_tier_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tier Due At"
+          },
+          "escalations": {
+            "items": {
+              "$ref": "#/components/schemas/EscalationRecord"
+            },
+            "type": "array",
+            "title": "Escalations"
+          },
+          "sla_breach_marked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Breach Marked At"
+          },
+          "sla_breach_repair_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Breach Repair Due At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "status",
+          "authority_id",
+          "assigned_at",
+          "acknowledgement_sla_hours",
+          "acknowledged_at",
+          "acknowledged_by",
+          "escalation_tier",
+          "next_tier_due_at",
+          "escalations",
+          "sla_breach_marked_at",
+          "sla_breach_repair_due_at"
+        ],
+        "title": "IncidentEscalationStatus",
+        "description": "The acknowledgement, escalation and SLA_Breach state of an Incident's current assignment."
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WarRoomEscalationItem": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Assigned At"
+          },
+          "acknowledgement_sla_hours": {
+            "type": "integer",
+            "title": "Acknowledgement Sla Hours"
+          },
+          "escalated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Escalated At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "authority_id",
+          "severity",
+          "assigned_at",
+          "acknowledgement_sla_hours",
+          "escalated_at",
+          "due_at"
+        ],
+        "title": "WarRoomEscalationItem"
+      },
+      "WarRoomEscalationQueue": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WarRoomEscalationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "WarRoomEscalationQueue",
+        "description": "Unacknowledged Incidents escalated to the War_Room (8.4), oldest escalation first."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

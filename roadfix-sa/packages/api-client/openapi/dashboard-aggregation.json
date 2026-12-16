@@ -1,0 +1,1285 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Campaign_Dashboard metrics",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/campaigns/{campaign_id}/metrics": {
+      "get": {
+        "tags": [
+          "campaign dashboard"
+        ],
+        "summary": "Campaign_Metrics of a Geographic_Unit and its children",
+        "operationId": "campaign_metrics_campaigns__campaign_id__metrics_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Geographic_Unit id; default the national node",
+              "title": "Unit"
+            },
+            "description": "Geographic_Unit id; default the national node"
+          },
+          {
+            "name": "authority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Authority identifier; repeat for several",
+              "default": [],
+              "title": "Authority"
+            },
+            "description": "Authority identifier; repeat for several"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Severity"
+              },
+              "description": "Severity; repeat for several",
+              "default": [],
+              "title": "Severity"
+            },
+            "description": "Severity; repeat for several"
+          },
+          {
+            "name": "reported_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First SAST reporting date, inclusive",
+              "title": "Reported From"
+            },
+            "description": "First SAST reporting date, inclusive"
+          },
+          {
+            "name": "reported_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last SAST reporting date, inclusive",
+              "title": "Reported To"
+            },
+            "description": "Last SAST reporting date, inclusive"
+          },
+          {
+            "name": "road_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "description": "Functional road class 1 to 5; repeat for several",
+              "default": [],
+              "title": "Road Class"
+            },
+            "description": "Functional road class 1 to 5; repeat for several"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignMetricsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/campaigns/{campaign_id}/metrics/export": {
+      "get": {
+        "tags": [
+          "campaign dashboard"
+        ],
+        "summary": "The displayed Campaign_Metrics as CSV",
+        "operationId": "export_metrics_campaigns__campaign_id__metrics_export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            }
+          },
+          {
+            "name": "authority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Authority identifier; repeat for several",
+              "default": [],
+              "title": "Authority"
+            },
+            "description": "Authority identifier; repeat for several"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Severity"
+              },
+              "description": "Severity; repeat for several",
+              "default": [],
+              "title": "Severity"
+            },
+            "description": "Severity; repeat for several"
+          },
+          {
+            "name": "reported_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First SAST reporting date, inclusive",
+              "title": "Reported From"
+            },
+            "description": "First SAST reporting date, inclusive"
+          },
+          {
+            "name": "reported_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last SAST reporting date, inclusive",
+              "title": "Reported To"
+            },
+            "description": "Last SAST reporting date, inclusive"
+          },
+          {
+            "name": "road_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "description": "Functional road class 1 to 5; repeat for several",
+              "default": [],
+              "title": "Road Class"
+            },
+            "description": "Functional road class 1 to 5; repeat for several"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/campaigns/{campaign_id}/metrics/sla-breaches": {
+      "get": {
+        "tags": [
+          "campaign dashboard"
+        ],
+        "summary": "SLA breach list of a Geographic_Unit, most overdue first",
+        "operationId": "sla_breaches_campaigns__campaign_id__metrics_sla_breaches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Authority identifier; repeat for several",
+              "default": [],
+              "title": "Authority"
+            },
+            "description": "Authority identifier; repeat for several"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Severity"
+              },
+              "description": "Severity; repeat for several",
+              "default": [],
+              "title": "Severity"
+            },
+            "description": "Severity; repeat for several"
+          },
+          {
+            "name": "reported_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First SAST reporting date, inclusive",
+              "title": "Reported From"
+            },
+            "description": "First SAST reporting date, inclusive"
+          },
+          {
+            "name": "reported_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last SAST reporting date, inclusive",
+              "title": "Reported To"
+            },
+            "description": "Last SAST reporting date, inclusive"
+          },
+          {
+            "name": "road_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "description": "Functional road class 1 to 5; repeat for several",
+              "default": [],
+              "title": "Road Class"
+            },
+            "description": "Functional road class 1 to 5; repeat for several"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlaBreach"
+                  },
+                  "title": "Response Sla Breaches Campaigns  Campaign Id  Metrics Sla Breaches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BacklogBand": {
+        "properties": {
+          "band": {
+            "type": "integer",
+            "title": "Band"
+          },
+          "lower": {
+            "type": "string",
+            "title": "Lower"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "band",
+          "lower",
+          "upper",
+          "label"
+        ],
+        "title": "BacklogBand",
+        "description": "One map colour band: ``lower`` <= value < ``upper`` (``upper`` ``None``: no upper bound)."
+      },
+      "CampaignMetricsView": {
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campaign Id"
+          },
+          "campaign_name": {
+            "type": "string",
+            "title": "Campaign Name"
+          },
+          "campaign_status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MetricsFilters"
+          },
+          "filters_applied": {
+            "type": "string",
+            "title": "Filters Applied"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/UnitView"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/UnitView"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/UnitGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "unlocated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legend": {
+            "$ref": "#/components/schemas/MapLegend"
+          },
+          "access_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "campaign_id",
+          "campaign_name",
+          "campaign_status",
+          "last_updated",
+          "filters",
+          "filters_applied",
+          "unit",
+          "path",
+          "groups",
+          "legend"
+        ],
+        "title": "CampaignMetricsView",
+        "description": "The response of ``GET /campaigns/{id}/metrics`` (3.1-3.12, 3.14, 3.15)."
+      },
+      "CampaignStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "active",
+          "closed"
+        ],
+        "title": "CampaignStatus",
+        "description": "Lifecycle status of a Campaign (Requirements 2.1, 2.8, 2.9)."
+      },
+      "CampaignTargetMeasure": {
+        "type": "string",
+        "enum": [
+          "incidents repaired",
+          "median repair time",
+          "SLA compliance rate"
+        ],
+        "title": "CampaignTargetMeasure",
+        "description": "Measure of a Campaign target for one Geographic_Unit (Requirement 2.3)."
+      },
+      "GeographicLevel": {
+        "type": "string",
+        "enum": [
+          "National",
+          "Province",
+          "Municipality",
+          "Settlement_Area"
+        ],
+        "title": "GeographicLevel",
+        "description": "Level of a Geographic_Unit node in the Geographic_Hierarchy (Requirement 1.1)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "MapLegend": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "open Campaign Incidents per 100 km of paved road"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/BacklogBand"
+            },
+            "type": "array",
+            "title": "Bands"
+          },
+          "no_data": {
+            "type": "string",
+            "title": "No Data",
+            "default": "paved road length zero or unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bands"
+        ],
+        "title": "MapLegend"
+      },
+      "MetricsFilters": {
+        "properties": {
+          "authorities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Authorities",
+            "default": []
+          },
+          "severities": {
+            "items": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "type": "array",
+            "title": "Severities",
+            "default": []
+          },
+          "reported_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported From"
+          },
+          "reported_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported To"
+          },
+          "road_classes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Road Classes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MetricsFilters",
+        "description": "Filters applied to the Campaign Incidents; empty means no filter.\n\nThe Authority filter also limits the Budget_Allocation figures to those Authorities; the\nother filters describe Incidents only and leave the Budget_Allocation unchanged."
+      },
+      "MunicipalityType": {
+        "type": "string",
+        "enum": [
+          "Metro",
+          "District",
+          "Local"
+        ],
+        "title": "MunicipalityType",
+        "description": "Classification of a Municipality (Requirement 1.2)."
+      },
+      "SettlementArea": {
+        "type": "string",
+        "enum": [
+          "Urban",
+          "Rural"
+        ],
+        "title": "SettlementArea",
+        "description": "Urban (city or town) or Rural classification of a location within a Municipality."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "SlaBreach": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "authority_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Name"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settlement_area_id": {
+            "type": "string",
+            "title": "Settlement Area Id"
+          },
+          "settlement_area_name": {
+            "type": "string",
+            "title": "Settlement Area Name"
+          },
+          "municipality_id": {
+            "type": "string",
+            "title": "Municipality Id"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "repair_due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Repair Due At"
+          },
+          "hours_beyond_sla": {
+            "type": "string",
+            "title": "Hours Beyond Sla"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "reference_number",
+          "authority_id",
+          "authority_name",
+          "severity",
+          "settlement_area_id",
+          "settlement_area_name",
+          "municipality_id",
+          "municipality_name",
+          "repair_due_at",
+          "hours_beyond_sla"
+        ],
+        "title": "SlaBreach",
+        "description": "One row of the SLA breach list (8.6)."
+      },
+      "TargetResult": {
+        "properties": {
+          "measure": {
+            "$ref": "#/components/schemas/CampaignTargetMeasure"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no target"
+              }
+            ],
+            "title": "Target"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Actual"
+          },
+          "variance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no target"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Variance"
+          },
+          "variance_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no target"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Variance Percent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measure",
+          "severity",
+          "target",
+          "actual",
+          "variance",
+          "variance_percent"
+        ],
+        "title": "TargetResult",
+        "description": "Target, actual and variance of one measure at one unit; \"no target\" when none is set."
+      },
+      "UnitGroup": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitView"
+            },
+            "type": "array",
+            "title": "Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "units"
+        ],
+        "title": "UnitGroup",
+        "description": "Child units shown together: ``Province``, ``Metro``, ``District``, ``Local`` or ``Settlement_Area``."
+      },
+      "UnitMetrics": {
+        "properties": {
+          "incidents": {
+            "type": "integer",
+            "title": "Incidents"
+          },
+          "open_backlog": {
+            "type": "integer",
+            "title": "Open Backlog"
+          },
+          "status_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/IncidentStatus"
+            },
+            "type": "object",
+            "title": "Status Counts"
+          },
+          "severity_mix": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Severity Mix"
+          },
+          "repaired": {
+            "type": "integer",
+            "title": "Repaired"
+          },
+          "repaired_within_sla": {
+            "type": "integer",
+            "title": "Repaired Within Sla"
+          },
+          "sla_divisor": {
+            "type": "integer",
+            "title": "Sla Divisor"
+          },
+          "sla_compliance_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Sla Compliance Rate"
+          },
+          "sla_breaches": {
+            "type": "integer",
+            "title": "Sla Breaches"
+          },
+          "sla_breaches_open": {
+            "type": "integer",
+            "title": "Sla Breaches Open"
+          },
+          "verified": {
+            "type": "integer",
+            "title": "Verified"
+          },
+          "remotely_detected": {
+            "type": "integer",
+            "title": "Remotely Detected"
+          },
+          "budget_allocation": {
+            "type": "string",
+            "title": "Budget Allocation"
+          },
+          "budget_allocation_unsplit": {
+            "type": "string",
+            "title": "Budget Allocation Unsplit"
+          },
+          "spend": {
+            "type": "string",
+            "title": "Spend"
+          },
+          "spend_percent_of_budget": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Spend Percent Of Budget"
+          },
+          "cost_per_repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Cost Per Repair"
+          },
+          "paved_road_km": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paved Road Km"
+          },
+          "backlog_per_100km": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Backlog Per 100Km"
+          },
+          "backlog_band": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "no data"
+              }
+            ],
+            "title": "Backlog Band"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incidents",
+          "open_backlog",
+          "status_counts",
+          "severity_mix",
+          "repaired",
+          "repaired_within_sla",
+          "sla_divisor",
+          "sla_compliance_rate",
+          "sla_breaches",
+          "sla_breaches_open",
+          "verified",
+          "remotely_detected",
+          "budget_allocation",
+          "budget_allocation_unsplit",
+          "spend",
+          "spend_percent_of_budget",
+          "cost_per_repair",
+          "paved_road_km",
+          "backlog_per_100km",
+          "backlog_band"
+        ],
+        "title": "UnitMetrics",
+        "description": "The Campaign_Metrics of one Geographic_Unit (or of the unlocated bucket)."
+      },
+      "UnitView": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "geographic_unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geographic Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeographicLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "municipality_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MunicipalityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settlement_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettlementArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "parent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Name"
+          },
+          "access_limited": {
+            "type": "boolean",
+            "title": "Access Limited",
+            "default": false
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetResult"
+            },
+            "type": "array",
+            "title": "Targets",
+            "default": []
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/UnitView"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "geographic_unit_id",
+          "name",
+          "level"
+        ],
+        "title": "UnitView",
+        "description": "One displayed Geographic_Unit with its Campaign_Metrics and targets.\n\n``key`` is the unit id, ``<District id>:<Urban|Rural>`` for the Urban or Rural total of a\nDistrict's Local Municipalities (3.4), or ``unlocated``. ``metrics`` is ``None`` and\n``access_limited`` true when the unit is below Province level and outside the user's\njurisdiction (3.15)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

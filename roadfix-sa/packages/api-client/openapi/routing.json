@@ -1,0 +1,1014 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Routing_Engine and ownership disputes",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/incidents/{incident_id}/authority": {
+      "put": {
+        "tags": [
+          "routing"
+        ],
+        "summary": "Assign an Incident from the War_Room triage queue to an Authority",
+        "operationId": "assign_authority_incidents__incident_id__authority_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarRoomAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorityAssignment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/triage/routing": {
+      "get": {
+        "tags": [
+          "routing"
+        ],
+        "summary": "Ambiguous ownership, no road match and routing blocked Incidents",
+        "operationId": "routing_queue_triage_routing_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TriageReason"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingTriageQueue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routing/auto-assignment-rate": {
+      "get": {
+        "tags": [
+          "routing"
+        ],
+        "summary": "Auto-assignment rate per Authority and nationally for a verification date range",
+        "operationId": "auto_assignment_rate_routing_auto_assignment_rate_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoAssignmentRateReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidents/{incident_id}/ownership-disputes": {
+      "post": {
+        "tags": [
+          "ownership disputes"
+        ],
+        "summary": "Dispute the owning Authority of an Incident",
+        "operationId": "create_dispute_incidents__incident_id__ownership_disputes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnershipDisputeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnershipDispute"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/triage/ownership-disputes": {
+      "get": {
+        "tags": [
+          "ownership disputes"
+        ],
+        "summary": "Open ownership disputes, oldest first",
+        "operationId": "dispute_queue_triage_ownership_disputes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeQueue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ownership-disputes/{dispute_id}/resolution": {
+      "post": {
+        "tags": [
+          "ownership disputes"
+        ],
+        "summary": "Resolve an ownership dispute by reassigning the Incident or confirming its Authority",
+        "operationId": "resolve_dispute_ownership_disputes__dispute_id__resolution_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dispute Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeResolutionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeResolutionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssignmentMethod": {
+        "type": "string",
+        "enum": [
+          "routing engine",
+          "war room",
+          "ownership dispute",
+          "cold-mix follow-up"
+        ],
+        "title": "AssignmentMethod",
+        "description": "How an Incident came to be assigned to an Authority (``incident_assignment.method``).\n\nOnly ``ROUTING_ENGINE`` assignments count towards the auto-assignment rate (Requirement 6.11),\nand only while no later assignment of another method follows them."
+      },
+      "AuthorityAssignment": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "method": {
+            "$ref": "#/components/schemas/AssignmentMethod"
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Assigned At"
+          },
+          "road_segment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Segment Id"
+          },
+          "resolved_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/TriageReason"
+            },
+            "type": "array",
+            "title": "Resolved Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "authority_id",
+          "status",
+          "method",
+          "assigned_at",
+          "road_segment_id",
+          "resolved_reasons"
+        ],
+        "title": "AuthorityAssignment"
+      },
+      "AutoAssignmentRate": {
+        "properties": {
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "verified_count": {
+            "type": "integer",
+            "title": "Verified Count"
+          },
+          "auto_assigned_count": {
+            "type": "integer",
+            "title": "Auto Assigned Count"
+          },
+          "rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id",
+          "verified_count",
+          "auto_assigned_count",
+          "rate_pct"
+        ],
+        "title": "AutoAssignmentRate"
+      },
+      "AutoAssignmentRateReport": {
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "national": {
+            "$ref": "#/components/schemas/AutoAssignmentRate"
+          },
+          "authorities": {
+            "items": {
+              "$ref": "#/components/schemas/AutoAssignmentRate"
+            },
+            "type": "array",
+            "title": "Authorities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to",
+          "national",
+          "authorities"
+        ],
+        "title": "AutoAssignmentRateReport"
+      },
+      "DisputeQueue": {
+        "properties": {
+          "open_count": {
+            "type": "integer",
+            "title": "Open Count"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisputeQueueItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "open_count",
+          "items"
+        ],
+        "title": "DisputeQueue",
+        "description": "Open ownership disputes for the War_Room, oldest first."
+      },
+      "DisputeQueueItem": {
+        "properties": {
+          "dispute": {
+            "$ref": "#/components/schemas/OwnershipDispute"
+          },
+          "incident_status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "war_room_notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "War Room Notified At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dispute",
+          "incident_status",
+          "severity",
+          "longitude",
+          "latitude",
+          "war_room_notified_at"
+        ],
+        "title": "DisputeQueueItem"
+      },
+      "DisputeResolutionRequest": {
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/OwnershipDisputeResolution"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resolution"
+        ],
+        "title": "DisputeResolutionRequest",
+        "description": "A War_Room_Operator's resolution (Requirements 6.8, 6.9).\n\nFor ``reassigned``, ``authority_id`` is the Authority the Incident moves to; it defaults to\nthe proposed Authority. For ``confirmed`` it may be omitted or must name the current one."
+      },
+      "DisputeResolutionResult": {
+        "properties": {
+          "dispute": {
+            "$ref": "#/components/schemas/OwnershipDispute"
+          },
+          "incident_authority_id": {
+            "type": "string",
+            "title": "Incident Authority Id"
+          },
+          "road_ownership_map_updated": {
+            "type": "boolean",
+            "title": "Road Ownership Map Updated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dispute",
+          "incident_authority_id",
+          "road_ownership_map_updated"
+        ],
+        "title": "DisputeResolutionResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "verified",
+          "assigned",
+          "scheduled",
+          "repaired",
+          "closed",
+          "rejected"
+        ],
+        "title": "IncidentStatus",
+        "description": "Lifecycle status of an Incident (glossary: Incident status)."
+      },
+      "OwnershipDispute": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "disputing_authority_id": {
+            "type": "string",
+            "title": "Disputing Authority Id"
+          },
+          "disputed_by": {
+            "type": "string",
+            "title": "Disputed By"
+          },
+          "proposed_authority_id": {
+            "type": "string",
+            "title": "Proposed Authority Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "road_segment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Segment Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OwnershipDisputeStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnershipDisputeResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolved_authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Authority Id"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "incident_id",
+          "disputing_authority_id",
+          "disputed_by",
+          "proposed_authority_id",
+          "reason",
+          "road_segment_id",
+          "status",
+          "created_at"
+        ],
+        "title": "OwnershipDispute"
+      },
+      "OwnershipDisputeRequest": {
+        "properties": {
+          "proposed_authority_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Authority Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "OwnershipDisputeRequest",
+        "description": "A Triage_Officer's dispute of an Incident's owning Authority (Requirement 6.6).\n\nBoth fields are optional here so that :func:`dispute_violations` can name each missing one\n(6.7); surrounding whitespace is removed."
+      },
+      "OwnershipDisputeResolution": {
+        "type": "string",
+        "enum": [
+          "reassigned",
+          "confirmed"
+        ],
+        "title": "OwnershipDisputeResolution",
+        "description": "How a War_Room_Operator resolved an ownership dispute."
+      },
+      "OwnershipDisputeStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "resolved"
+        ],
+        "title": "OwnershipDisputeStatus",
+        "description": "State of an ownership dispute (Requirements 6.6-6.10).\n\nA dispute is ``OPEN`` from creation until a War_Room_Operator resolves it; only open\ndisputes count towards the 5-working-day escalation (6.10)."
+      },
+      "RoutingTriageItem": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/TriageReason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "queued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Queued At"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "reason",
+          "status",
+          "severity",
+          "longitude",
+          "latitude",
+          "verified_at",
+          "queued_at",
+          "detail"
+        ],
+        "title": "RoutingTriageItem"
+      },
+      "RoutingTriageQueue": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/TriageReason"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingTriageItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "counts",
+          "items"
+        ],
+        "title": "RoutingTriageQueue",
+        "description": "The routing part of the War_Room triage queue, oldest first, with counts per reason."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "title": "Severity",
+        "description": "Standard Incident grade (BR-2.4; Requirements 5.6, 8.1)."
+      },
+      "TriageReason": {
+        "type": "string",
+        "enum": [
+          "unlocated",
+          "ambiguous ownership",
+          "no road match",
+          "routing blocked"
+        ],
+        "title": "TriageReason",
+        "description": "Why an item is in the War_Room triage queue (glossary: War_Room triage queue).\n\n``UNLOCATED`` comes from geographic assignment (Requirement 1.5); the others are the\nRouting_Engine markers (Requirements 6.3, 6.4, 18.7)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WarRoomAssignmentRequest": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Authority Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id"
+        ],
+        "title": "WarRoomAssignmentRequest",
+        "description": "The Authority a War_Room_Operator assigns an Incident to (Requirement 6.5)."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

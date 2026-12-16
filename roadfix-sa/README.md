@@ -30,6 +30,21 @@ pnpm test         # turbo run test (Vitest)
 
 Each package extends `@roadfix/config/tsconfig/*.json`, builds its ESLint config with `createConfig` from `@roadfix/config/eslint`, and merges `@roadfix/config/vitest` into its `vitest.config.ts`. The Vitest preset sets fast-check's global `numRuns` to 100.
 
+### Generated API client
+
+`packages/api-client` holds the OpenAPI document of every FastAPI service (`openapi/*.json`, exported by `scripts/openapi/export_openapi.py`) and the openapi-typescript types generated from them (`src/generated`). Both are committed. After changing a service API:
+
+```sh
+pnpm api-client:generate   # export OpenAPI, regenerate src/generated
+pnpm api-client:check      # what CI runs: regenerate and fail if the result differs from git
+```
+
+Responses enter the front ends only through `validated(...)` with a Zod schema from `src/schemas.ts`; each schema is checked against the generated type with `satisfies`, so API drift fails `tsc`.
+
+### Portal
+
+`apps/portal` is the Next.js App Router portal. Copy `apps/portal/.env.example` to `.env.local` and point it at Keycloak and the platform (common) service. Sign-in uses the OIDC authorization code flow with PKCE; the portal admits a user only if the ID token proves MFA (`acr`/`amr`, same settings as the services) and `GET /auth/me` returns a portal role. Route groups `(campaign)`, `(authority)` and `(operations)` gate navigation by role; the services still authorise every API call.
+
 ## Python (uv)
 
 ```sh

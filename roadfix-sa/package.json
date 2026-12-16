@@ -11,7 +11,9 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "api-client:check": "bash scripts/check-api-client.sh",
+    "api-client:generate": "bash scripts/check-api-client.sh --write"
   },
   "devDependencies": {
     "turbo": "2.11.14",

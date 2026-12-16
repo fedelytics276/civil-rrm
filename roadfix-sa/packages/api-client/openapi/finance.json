@@ -1,0 +1,848 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Finance_Module",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/authorities/{authority_id}/budget-allocations/{financial_year}": {
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Record the Budget_Allocation of an Authority for a financial year",
+        "operationId": "record_budget_allocation_authorities__authority_id__budget_allocations__financial_year__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "financial_year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Financial Year"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetAllocation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "The Budget_Allocation of an Authority for a financial year",
+        "operationId": "budget_allocation_authorities__authority_id__budget_allocations__financial_year__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "financial_year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Financial Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetAllocation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/authorities/{authority_id}/finance": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Spend against budget of an Authority and its Geographic_Units",
+        "operationId": "summary_authorities__authority_id__finance_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "authority_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Authority Id"
+            }
+          },
+          {
+            "name": "financial_year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Financial Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance/cost-per-repair": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Cost per repair and per square metre",
+        "operationId": "cost_report_finance_cost_per_repair_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "financial_year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Financial Year"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CostGrouping",
+              "default": "authority"
+            }
+          },
+          {
+            "name": "authority_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authority Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance/no-budget": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Authorities with \"no budget recorded\"",
+        "operationId": "no_budget_finance_no_budget_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "financial_year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Financial Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoBudgetFlag"
+                  },
+                  "title": "Response No Budget Finance No Budget Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BudgetAllocation": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "financial_year": {
+            "$ref": "#/components/schemas/FinancialYear"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "splits": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetSplit"
+            },
+            "type": "array",
+            "title": "Splits",
+            "default": []
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "recorded_by": {
+            "type": "string",
+            "title": "Recorded By"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "type": "string",
+            "title": "Updated By"
+          },
+          "unsplit_amount": {
+            "type": "string",
+            "title": "Unsplit Amount",
+            "description": "The part of the amount not assigned to a Geographic_Unit.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id",
+          "financial_year",
+          "amount",
+          "recorded_at",
+          "recorded_by",
+          "updated_at",
+          "updated_by",
+          "unsplit_amount"
+        ],
+        "title": "BudgetAllocation",
+        "description": "A stored Budget_Allocation and its split (12.1, 12.2)."
+      },
+      "BudgetSplit": {
+        "properties": {
+          "geographic_unit_id": {
+            "type": "string",
+            "title": "Geographic Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "$ref": "#/components/schemas/GeographicLevel"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "geographic_unit_id",
+          "name",
+          "level",
+          "amount"
+        ],
+        "title": "BudgetSplit"
+      },
+      "CostGrouping": {
+        "type": "string",
+        "enum": [
+          "authority",
+          "contractor",
+          "geographic_unit"
+        ],
+        "title": "CostGrouping"
+      },
+      "CostReport": {
+        "properties": {
+          "group_by": {
+            "$ref": "#/components/schemas/CostGrouping"
+          },
+          "financial_year": {
+            "type": "integer",
+            "title": "Financial Year"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CostRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_by",
+          "financial_year",
+          "authority_id",
+          "rows"
+        ],
+        "title": "CostReport"
+      },
+      "CostRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "spend": {
+            "type": "string",
+            "title": "Spend"
+          },
+          "repairs": {
+            "type": "integer",
+            "title": "Repairs"
+          },
+          "area_m2": {
+            "type": "string",
+            "title": "Area M2"
+          },
+          "cost_per_repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Repair"
+          },
+          "cost_per_m2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per M2"
+          },
+          "cost_per_repair_display": {
+            "type": "string",
+            "title": "Cost Per Repair Display",
+            "readOnly": true
+          },
+          "cost_per_m2_display": {
+            "type": "string",
+            "title": "Cost Per M2 Display",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "spend",
+          "repairs",
+          "area_m2",
+          "cost_per_repair",
+          "cost_per_m2",
+          "cost_per_repair_display",
+          "cost_per_m2_display"
+        ],
+        "title": "CostRow",
+        "description": "Cost per repair and per square metre of one Authority, Contractor or Geographic_Unit (12.6)."
+      },
+      "FinanceSummary": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "authority_name": {
+            "type": "string",
+            "title": "Authority Name"
+          },
+          "financial_year": {
+            "$ref": "#/components/schemas/FinancialYear"
+          },
+          "budget_allocation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Allocation"
+          },
+          "spend": {
+            "type": "string",
+            "title": "Spend"
+          },
+          "percentage_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Used"
+          },
+          "no_budget_recorded": {
+            "type": "boolean",
+            "title": "No Budget Recorded"
+          },
+          "budget_alert_raised_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Alert Raised At"
+          },
+          "unlocated_spend": {
+            "type": "string",
+            "title": "Unlocated Spend"
+          },
+          "closed_work_orders": {
+            "type": "integer",
+            "title": "Closed Work Orders"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitFinance"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "percentage_used_display": {
+            "type": "string",
+            "title": "Percentage Used Display",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id",
+          "authority_name",
+          "financial_year",
+          "budget_allocation",
+          "spend",
+          "percentage_used",
+          "no_budget_recorded",
+          "budget_alert_raised_at",
+          "unlocated_spend",
+          "closed_work_orders",
+          "units",
+          "percentage_used_display"
+        ],
+        "title": "FinanceSummary",
+        "description": "Spend, Budget_Allocation and percentage used of an Authority for a financial year (12.5, 12.8)."
+      },
+      "FinancialYear": {
+        "properties": {
+          "start_year": {
+            "type": "integer",
+            "title": "Start Year"
+          },
+          "start_month": {
+            "type": "integer",
+            "title": "Start Month"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_year",
+          "start_month",
+          "starts_on",
+          "ends_on",
+          "label"
+        ],
+        "title": "FinancialYear",
+        "description": "One financial year of an Authority."
+      },
+      "GeographicLevel": {
+        "type": "string",
+        "enum": [
+          "National",
+          "Province",
+          "Municipality",
+          "Settlement_Area"
+        ],
+        "title": "GeographicLevel",
+        "description": "Level of a Geographic_Unit node in the Geographic_Hierarchy (Requirement 1.1)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NoBudgetFlag": {
+        "properties": {
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "authority_name": {
+            "type": "string",
+            "title": "Authority Name"
+          },
+          "financial_year": {
+            "$ref": "#/components/schemas/FinancialYear"
+          },
+          "spend": {
+            "type": "string",
+            "title": "Spend"
+          },
+          "flagged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flagged At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority_id",
+          "authority_name",
+          "financial_year",
+          "spend",
+          "flagged_at"
+        ],
+        "title": "NoBudgetFlag",
+        "description": "An Authority flagged \"no budget recorded\" for a financial year (12.8)."
+      },
+      "UnitFinance": {
+        "properties": {
+          "geographic_unit_id": {
+            "type": "string",
+            "title": "Geographic Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "$ref": "#/components/schemas/GeographicLevel"
+          },
+          "spend": {
+            "type": "string",
+            "title": "Spend"
+          },
+          "direct_spend": {
+            "type": "string",
+            "title": "Direct Spend"
+          },
+          "budget_allocation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Allocation"
+          },
+          "percentage_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Used"
+          },
+          "percentage_used_display": {
+            "type": "string",
+            "title": "Percentage Used Display",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "geographic_unit_id",
+          "name",
+          "level",
+          "spend",
+          "direct_spend",
+          "budget_allocation",
+          "percentage_used",
+          "percentage_used_display"
+        ],
+        "title": "UnitFinance",
+        "description": "Spend against budget of one Geographic_Unit for the Authority and financial year (12.5)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

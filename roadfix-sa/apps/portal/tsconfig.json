@@ -1,0 +1,23 @@
+{
+  "extends": "@roadfix/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowJs": false,
+    "incremental": true,
+    "types": ["node"],
+    "plugins": [{ "name": "next" }]
+  },
+  "$comment": "Root *.config.ts files are type-checked by ESLint's default project, like the other packages.",
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "app",
+    "components",
+    "lib",
+    "proxy.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

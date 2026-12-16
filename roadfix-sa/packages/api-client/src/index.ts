@@ -1,3 +1,15 @@
-// Generated OpenAPI types and the thin fetch wrapper land here once the FastAPI services exist.
-// CI regenerates this package from the services' OpenAPI documents and fails on uncommitted drift.
-export {};
+// Typed client for the RoadFix SA services.
+//
+// `src/generated` is produced from the services' OpenAPI documents by scripts/generate.mjs; CI
+// regenerates it with scripts/check-api-client.sh and fails on uncommitted drift.
+export * from './generated/index.js';
+export * from './schemas.js';
+export {
+  ApiError,
+  ResponseValidationError,
+  createServiceClient,
+  fetchPrincipal,
+  validated,
+  type CommonClient,
+  type ServiceClientOptions,
+} from './client.js';

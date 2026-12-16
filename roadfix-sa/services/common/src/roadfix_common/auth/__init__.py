@@ -8,6 +8,7 @@
 * :class:`AccessControl`: deny with no content and record the attempt in the Audit_Log.
 * :class:`RoleAdministration`: audited role and Authority changes.
 * :class:`Authenticator`: the FastAPI dependencies (``current_principal``, ``require``).
+* :func:`create_session_router`: ``GET /auth/me``, the caller's own roles for portal navigation.
 """
 
 from roadfix_common.auth.access import AccessControl
@@ -70,6 +71,7 @@ from roadfix_common.auth.principal import (
     RoleBinding,
     principal_for,
 )
+from roadfix_common.auth.session import PrincipalView, RoleBindingView, create_session_router, principal_view
 from roadfix_common.auth.tokens import OidcSettings, OidcTokenVerifier, SigningKeySource, VerifiedToken
 from roadfix_common.domain.enums import Role
 
@@ -104,6 +106,7 @@ __all__ = [
     "OidcTokenVerifier",
     "Permission",
     "Principal",
+    "PrincipalView",
     "ResourceRef",
     "ResourceScope",
     "Role",
@@ -111,6 +114,7 @@ __all__ = [
     "RoleBinding",
     "RoleBindingConflict",
     "RoleBindingNotFound",
+    "RoleBindingView",
     "Scope",
     "SignInDecision",
     "SignInEvent",
@@ -122,6 +126,8 @@ __all__ = [
     "UserAccess",
     "VerifiedToken",
     "create_authenticator",
+    "create_session_router",
     "create_sign_in_router",
     "permissions_of",
+    "principal_view",
 ]

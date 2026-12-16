@@ -1,0 +1,1165 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RoadFix SA Work_Order_Service",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/work-orders": {
+      "post": {
+        "tags": [
+          "work orders"
+        ],
+        "summary": "Create a Work_Order for 1 to 100 Incidents or a work package and assign it",
+        "operationId": "create_work_order_work_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrder"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/work-orders/{work_order_id}/incidents/{incident_id}/repair-record": {
+      "put": {
+        "tags": [
+          "work orders"
+        ],
+        "summary": "Synchronise the Field_App repair record and Repair_Evidence of one Incident",
+        "operationId": "record_repair_work_orders__work_order_id__incidents__incident_id__repair_record_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Work Order Id"
+            }
+          },
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-orders/{work_order_id}/repair-records": {
+      "get": {
+        "tags": [
+          "work orders"
+        ],
+        "summary": "The repair records stored for a Work_Order",
+        "operationId": "repair_records_work_orders__work_order_id__repair_records_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Work Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RepairRecord"
+                  },
+                  "title": "Response Repair Records Work Orders  Work Order Id  Repair Records Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-orders/{work_order_id}/close": {
+      "post": {
+        "tags": [
+          "work orders"
+        ],
+        "summary": "Close a Work_Order with Repair_Evidence and a repair cost per Incident",
+        "operationId": "close_work_order_work_orders__work_order_id__close_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Work Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosedWorkOrder"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-orders/{work_order_id}/planned-closures": {
+      "post": {
+        "tags": [
+          "work orders"
+        ],
+        "summary": "Record a planned lane or road closure on a Work_Order",
+        "operationId": "record_planned_closure_work_orders__work_order_id__planned_closures_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Work Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedClosureIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannedClosure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CloseItem": {
+        "type": "string",
+        "enum": [
+          "repair record",
+          "before photo",
+          "after photo",
+          "repair cost",
+          "incident status"
+        ],
+        "title": "CloseItem",
+        "description": "What failed for an Incident of a refused close (10.4, 10.9)."
+      },
+      "CloseProblem": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/CloseItem"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CloseReason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item",
+          "reason",
+          "message"
+        ],
+        "title": "CloseProblem"
+      },
+      "CloseReason": {
+        "type": "string",
+        "enum": [
+          "missing",
+          "more than 30 m from the Incident",
+          "after photo earlier than before photo",
+          "outside R0.00 to R9,999,999.99",
+          "not scheduled",
+          "rework at R0"
+        ],
+        "title": "CloseReason"
+      },
+      "CloseRequest": {
+        "properties": {
+          "repair_costs": {
+            "items": {
+              "$ref": "#/components/schemas/RepairCostIn"
+            },
+            "type": "array",
+            "title": "Repair Costs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CloseRequest",
+        "description": "``POST /work-orders/{id}/close`` body: the repair cost of every Incident (10.7, 10.9)."
+      },
+      "ClosedLine": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "repair_cost": {
+            "type": "string",
+            "title": "Repair Cost"
+          },
+          "repair_method": {
+            "$ref": "#/components/schemas/RepairMethod"
+          },
+          "area_m2": {
+            "type": "string",
+            "title": "Area M2"
+          },
+          "follow_up_incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Incident Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id",
+          "repair_cost",
+          "repair_method",
+          "area_m2"
+        ],
+        "title": "ClosedLine"
+      },
+      "ClosedWorkOrder": {
+        "properties": {
+          "work_order": {
+            "$ref": "#/components/schemas/WorkOrder"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ClosedLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "work_order",
+          "lines"
+        ],
+        "title": "ClosedWorkOrder"
+      },
+      "ConfigSnapshot": {
+        "properties": {
+          "acknowledgement_sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgement Sla Hours"
+          },
+          "repair_sla_low_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Sla Low Hours"
+          },
+          "repair_sla_medium_hours": {
+            "type": "integer",
+            "title": "Repair Sla Medium Hours"
+          },
+          "repair_sla_high_hours": {
+            "type": "integer",
+            "title": "Repair Sla High Hours"
+          },
+          "repair_sla_critical_hours": {
+            "type": "integer",
+            "title": "Repair Sla Critical Hours"
+          },
+          "merge_distance_m": {
+            "type": "number",
+            "title": "Merge Distance M"
+          },
+          "inspection_sample_rate_pct": {
+            "type": "number",
+            "title": "Inspection Sample Rate Pct"
+          },
+          "warranty_period_months": {
+            "type": "integer",
+            "title": "Warranty Period Months"
+          },
+          "risk_weights": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/RiskFactor"
+            },
+            "type": "object",
+            "title": "Risk Weights"
+          },
+          "proximity_distance_m": {
+            "type": "integer",
+            "title": "Proximity Distance M"
+          },
+          "signal_source_rate_limit_per_s": {
+            "type": "integer",
+            "title": "Signal Source Rate Limit Per S"
+          },
+          "review_threshold": {
+            "type": "integer",
+            "title": "Review Threshold"
+          },
+          "auto_verify_threshold": {
+            "type": "integer",
+            "title": "Auto Verify Threshold"
+          },
+          "auto_verification_enabled": {
+            "type": "boolean",
+            "title": "Auto Verification Enabled"
+          },
+          "waiting_period_days": {
+            "type": "integer",
+            "title": "Waiting Period Days"
+          },
+          "expiry_period_days": {
+            "type": "integer",
+            "title": "Expiry Period Days"
+          },
+          "detection_gap_fraction_pct": {
+            "type": "number",
+            "title": "Detection Gap Fraction Pct"
+          },
+          "raw_imagery_retention_days": {
+            "type": "integer",
+            "title": "Raw Imagery Retention Days"
+          },
+          "defaulted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Defaulted"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acknowledgement_sla_hours",
+          "repair_sla_low_hours",
+          "repair_sla_medium_hours",
+          "repair_sla_high_hours",
+          "repair_sla_critical_hours",
+          "merge_distance_m",
+          "inspection_sample_rate_pct",
+          "warranty_period_months",
+          "risk_weights",
+          "proximity_distance_m",
+          "signal_source_rate_limit_per_s",
+          "review_threshold",
+          "auto_verify_threshold",
+          "auto_verification_enabled",
+          "waiting_period_days",
+          "expiry_period_days",
+          "detection_gap_fraction_pct",
+          "raw_imagery_retention_days",
+          "defaulted",
+          "missing",
+          "authority_id",
+          "version",
+          "effective_from"
+        ],
+        "title": "ConfigSnapshot",
+        "description": "The configuration in force for an Authority at one moment, copied onto a record.\n\n``version`` 0 (with ``effective_from`` ``None``) means the Authority had never saved a\nconfiguration, so only Platform defaults applied."
+      },
+      "EvidencePhoto": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RepairEvidenceKind"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Captured At"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "distance_m": {
+            "type": "number",
+            "title": "Distance M"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "byte_size": {
+            "type": "integer",
+            "title": "Byte Size"
+          },
+          "storage_key": {
+            "type": "string",
+            "title": "Storage Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "captured_at",
+          "longitude",
+          "latitude",
+          "distance_m",
+          "sha256",
+          "byte_size",
+          "storage_key"
+        ],
+        "title": "EvidencePhoto"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MaterialOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MaterialOut"
+      },
+      "PlannedClosure": {
+        "properties": {
+          "closure_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Closure Id"
+          },
+          "work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Order Id"
+          },
+          "road_segment_id": {
+            "type": "string",
+            "title": "Road Segment Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "recorded_by": {
+            "type": "string",
+            "title": "Recorded By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "closure_id",
+          "work_order_id",
+          "road_segment_id",
+          "starts_at",
+          "ends_at",
+          "recorded_at",
+          "recorded_by"
+        ],
+        "title": "PlannedClosure"
+      },
+      "PlannedClosureIn": {
+        "properties": {
+          "road_segment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Segment Id"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PlannedClosureIn",
+        "description": "``POST /work-orders/{id}/planned-closures`` body (10.11). Presence is checked by\n:func:`validate_planned_closure` so every missing field is reported."
+      },
+      "RepairCostIn": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "repair_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Cost",
+            "description": "Repair cost in Rand"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "incident_id"
+        ],
+        "title": "RepairCostIn"
+      },
+      "RepairEvidenceKind": {
+        "type": "string",
+        "enum": [
+          "before",
+          "after"
+        ],
+        "title": "RepairEvidenceKind",
+        "description": "The two Repair_Evidence photos of an Incident on a Work_Order (Requirement 10.4)."
+      },
+      "RepairMethod": {
+        "type": "string",
+        "enum": [
+          "temporary cold-mix patch",
+          "hot-mix asphalt patch",
+          "spray injection patch",
+          "infrared asphalt repair",
+          "full-depth base repair"
+        ],
+        "title": "RepairMethod",
+        "description": "The approved pothole repair methods (Requirement 10.5), after the Sabita and SANRAL\npothole repair guidelines. A repair record naming any other method is rejected.\n\n``TEMPORARY_COLD_MIX`` is the only temporary method: closing a Work_Order with it creates a\nfollow-up Incident for permanent repair (10.6). The list is a database CHECK on\n``repair_record.repair_method``; changing it needs a migration."
+      },
+      "RepairRecord": {
+        "properties": {
+          "work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Order Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "arrived_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrived At"
+          },
+          "repair_method": {
+            "$ref": "#/components/schemas/RepairMethod"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOut"
+            },
+            "type": "array",
+            "title": "Materials"
+          },
+          "area_m2": {
+            "type": "string",
+            "title": "Area M2"
+          },
+          "crew": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Crew"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Synced At"
+          },
+          "synced_by": {
+            "type": "string",
+            "title": "Synced By"
+          },
+          "before_photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after_photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_problems": {
+            "items": {
+              "$ref": "#/components/schemas/CloseProblem"
+            },
+            "type": "array",
+            "title": "Evidence Problems"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "work_order_id",
+          "incident_id",
+          "arrived_at",
+          "repair_method",
+          "materials",
+          "area_m2",
+          "crew",
+          "recorded_at",
+          "synced_at",
+          "synced_by",
+          "before_photo",
+          "after_photo",
+          "evidence_problems"
+        ],
+        "title": "RepairRecord",
+        "description": "The stored repair record of one Incident on a Work_Order."
+      },
+      "RiskFactor": {
+        "type": "string",
+        "enum": [
+          "severity",
+          "traffic_volume",
+          "road_class",
+          "speed_limit",
+          "proximity_schools",
+          "proximity_clinics",
+          "proximity_freight_routes",
+          "damage_reports"
+        ],
+        "title": "RiskFactor",
+        "description": "Risk_Score factors (Requirement 9.1), each with a configurable weight."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkOrder": {
+        "properties": {
+          "work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Work Order Id"
+          },
+          "authority_id": {
+            "type": "string",
+            "title": "Authority Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "contractor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Contractor Id"
+          },
+          "in_house": {
+            "type": "boolean",
+            "title": "In House"
+          },
+          "accreditation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accreditation Id"
+          },
+          "work_package_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Package Id"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ConfigSnapshot"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          },
+          "incident_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Incident Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "work_order_id",
+          "authority_id",
+          "status",
+          "contractor_id",
+          "in_house",
+          "accreditation_id",
+          "work_package_id",
+          "config",
+          "created_by",
+          "created_at",
+          "closed_at",
+          "closed_by",
+          "incident_ids"
+        ],
+        "title": "WorkOrder"
+      },
+      "WorkOrderRequest": {
+        "properties": {
+          "incident_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Ids"
+          },
+          "work_package_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Package Id"
+          },
+          "contractor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractor Id"
+          },
+          "authority_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WorkOrderRequest",
+        "description": "A Roads_Manager's Work_Order (10.1): Incidents or a work package, and the assignee.\n\nThe bounds are checked by :func:`validate_work_order_request` so the error names each\nfailing field. ``authority_id`` defaults to the Authority of the caller's role binding."
+      },
+      "WorkOrderStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "title": "WorkOrderStatus",
+        "description": "State of a Work_Order (Requirements 10.1, 10.7).\n\nA Work_Order is ``OPEN`` from creation until it is closed with its repair records; an\nIncident may be on at most one open Work_Order (10.8)."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Keycloak OIDC access token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

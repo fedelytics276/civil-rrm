@@ -1,0 +1,33 @@
+# Fails when packages/api-client is out of date with the FastAPI services' OpenAPI documents.
+name: api-client drift
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: roadfix-sa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: roadfix-sa/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: roadfix-sa/.nvmrc
+          cache: pnpm
+          cache-dependency-path: roadfix-sa/pnpm-lock.yaml
+      - run: uv sync --frozen
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/check-api-client.sh
+      # The Zod validators are checked against the regenerated types with `satisfies`.
+      - run: pnpm --filter @roadfix/api-client typecheck
