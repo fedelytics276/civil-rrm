@@ -10,15 +10,25 @@ export interface Failure {
   fieldErrors: string[];
 }
 
-export type FailureSubject = 'campaigns' | 'metrics' | 'export';
+export type FailureSubject = 'campaigns' | 'metrics' | 'export' | 'authorities' | 'authority';
 
 const NOUN: Record<FailureSubject, string> = {
   campaigns: 'the Campaign list',
   metrics: 'the Campaign_Metrics',
   export: 'the Campaign_Metrics export',
+  authorities: 'the Authority list',
+  authority: "this Authority's dashboard",
 };
 
-const VERB: Record<FailureSubject, string> = { campaigns: 'is', metrics: 'are', export: 'is' };
+const VERB: Record<FailureSubject, string> = { campaigns: 'is', metrics: 'are', export: 'is', authorities: 'is', authority: 'is' };
+
+const NOT_FOUND: Record<FailureSubject, string> = {
+  campaigns: 'The Campaign list was not found.',
+  metrics: 'The Campaign or Geographic_Unit was not found.',
+  export: 'The Campaign or Geographic_Unit was not found.',
+  authorities: 'The Authority list was not found.',
+  authority: 'The Authority was not found.',
+};
 
 function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -46,11 +56,11 @@ function messageFor(status: number, subject: FailureSubject): string {
     case 403:
       return `You do not have permission to view ${noun}.`;
     case 404:
-      return subject === 'campaigns' ? 'The Campaign list was not found.' : 'The Campaign or Geographic_Unit was not found.';
+      return NOT_FOUND[subject];
     case 409:
       return 'This Campaign has not started yet, so it has no Campaign_Metrics.';
     case 422:
-      return 'The filters were not accepted.';
+      return subject === 'authority' ? 'The financial year was not accepted.' : 'The filters were not accepted.';
     case 503:
       return `${capitalise(noun)} ${VERB[subject]} unavailable at the moment.`;
     default:

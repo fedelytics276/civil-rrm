@@ -25,7 +25,7 @@ export function campaignsClient(config: PortalConfig, accessToken: string): Camp
   return createServiceClient<campaigns.paths>({ baseUrl: config.campaignsApiUrl, getAccessToken: () => accessToken });
 }
 
-/** Client for the dashboard aggregation service (Campaign_Metrics, CSV export). */
+/** Client for the dashboard aggregation service (Campaign_Metrics, CSV export, Authority_Dashboard). */
 export function dashboardClient(config: PortalConfig, accessToken: string): DashboardAggregationClient {
   return createServiceClient<dashboardAggregation.paths>({
     baseUrl: config.dashboardApiUrl,

@@ -792,6 +792,28 @@ class CampaignMetricsService:
         return {DashboardMetric(r.metric): r.value for r in rows}
 
 
+def unit_targets(
+    connection: Connection, campaign_id: UUID, unit_ids: Iterable[str]
+) -> dict[str, tuple[TargetResult, ...]]:
+    """Target, actual and variance of each target set on one of ``unit_ids``, unfiltered and
+    computed exactly as the Campaign_Dashboard shows them for that unit (3.10).
+
+    Units without a target are left out. The caller checks that the read tables are built.
+    """
+    targets = CampaignMetricsService._targets(connection, campaign_id)
+    wanted = {unit_id: targets[unit_id] for unit_id in dict.fromkeys(unit_ids) if unit_id in targets}
+    if not wanted:
+        return {}
+    keys = target_keys([key for own in wanted.values() for key in own])
+    medians = sorted({k.severity for k in keys if k.severity is not None}, key=list(Severity).index)
+    groups = [_Group(unit_id, unit_id) for unit_id in wanted]
+    read = CampaignMetricsService._read(connection, campaign_id, groups, MetricsFilters(), medians)
+    return {
+        unit_id: CampaignMetricsService._unit_metrics(unit_id, read, target_keys(own), wanted)[1]
+        for unit_id, own in wanted.items()
+    }
+
+
 __all__ = [
     "ACCESS_LIMITED_MESSAGE",
     "DEFAULT_BREACH_LIMIT",
@@ -803,4 +825,5 @@ __all__ = [
     "CampaignNotStarted",
     "GeographicUnitNotFound",
     "MetricsUnavailable",
+    "unit_targets",
 ]

@@ -16,10 +16,19 @@ Requirements 1.6, 3.9, 3.14, 8.6).
   CSV), :mod:`~roadfix_dashboard_aggregation.metrics_service` (closure roll-ups, filters,
   jurisdiction, SLA breach list) and :mod:`~roadfix_dashboard_aggregation.api` (endpoints).
 
+* The Authority_Dashboard ``GET /authorities/{id}/dashboard`` (Requirements 8.6, 11.6, 15):
+  :mod:`~roadfix_dashboard_aggregation.authority_dashboard`.
+
 The database side is Alembic revisions ``0017`` and ``0018`` in ``db/migrations``.
 """
 
-from roadfix_dashboard_aggregation.api import create_metrics_router
+from roadfix_dashboard_aggregation.api import create_authority_dashboard_router, create_metrics_router
+from roadfix_dashboard_aggregation.authority_dashboard import (
+    AuthorityDashboardService,
+    AuthorityDashboardView,
+    AuthorityNotFound,
+    AuthorityOption,
+)
 from roadfix_dashboard_aggregation.consumer import (
     TOPICS,
     ConsumeResult,
@@ -76,6 +85,10 @@ __all__ = [
     "TOPICS",
     "UNLOCATED_METRICS",
     "AggregateState",
+    "AuthorityDashboardService",
+    "AuthorityDashboardView",
+    "AuthorityNotFound",
+    "AuthorityOption",
     "CampaignMetricsService",
     "CampaignMetricsView",
     "CampaignNotStarted",
@@ -100,6 +113,7 @@ __all__ = [
     "UnitMetrics",
     "UnitView",
     "add_metrics",
+    "create_authority_dashboard_router",
     "create_kafka_consumer",
     "create_metrics_router",
     "fact_contribution",

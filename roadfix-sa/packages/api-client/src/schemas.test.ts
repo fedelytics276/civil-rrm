@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'vitest';
 
 import { SERVICE_NAMES } from './generated/index.js';
-import { CampaignMetricsViewSchema, CampaignSchema, PrincipalViewSchema, ROLES } from './schemas.js';
+import {
+  AuthorityDashboardViewSchema,
+  CampaignMetricsViewSchema,
+  CampaignSchema,
+  PrincipalViewSchema,
+  ROLES,
+} from './schemas.js';
 
 const METRICS = {
   incidents: 12,
@@ -144,4 +150,70 @@ test('a client is generated for every exported service', () => {
     'routing',
     'work-orders',
   ]);
+});
+
+describe('AuthorityDashboardViewSchema', () => {
+  const view = {
+    authority_id: 'JRA',
+    authority_name: 'Johannesburg Roads Agency',
+    authority_type: 'metro road agency',
+    financial_year: { start_year: 2025, label: '2025/26', starts_on: '2025-07-01', ends_on: '2026-06-30' },
+    current_financial_year: 2025,
+    last_updated: '2026-06-10T12:00:00+02:00',
+    open_incidents: { Low: 1, Medium: 2, High: 1, Critical: 'no data' },
+    open_incidents_total: 5,
+    repairs: 2,
+    median_repair_hours: { Low: 'no data', Medium: 'no data', High: '30.0', Critical: 'no data' },
+    repairs_within_sla: 1,
+    sla_compliance_rate: '50.0',
+    budget_allocation: 'no data',
+    spend: '4000.00',
+    spend_percent_of_budget: 'no data',
+    cost_per_repair: '2000.00',
+    contractors: [
+      {
+        contractor_id: '9b2f0c64-0c43-4b8e-8f0a-2d6f6b1f9c11',
+        name: 'Zulu Roads',
+        is_in_house: false,
+        work_orders_received: 1,
+        repairs: 'no data',
+        median_repair_hours: 'no data',
+        warranty_failure_rate: 'no data',
+        spend: 'no data',
+        cost_per_repair: 'no data',
+      },
+    ],
+    campaigns: [
+      {
+        campaign_id: '4b8f2a8e-7a0b-4a43-9d2e-1f7c1d3c9a10',
+        campaign_name: 'June drive',
+        start_date: '2026-06-10',
+        end_date: '2026-06-30',
+        metrics_available: false,
+        last_updated: null,
+        sla_compliance_rate: 'no data',
+        rank: null,
+        ranked_participants: 0,
+        participants: 3,
+      },
+    ],
+    sla_breaches: [],
+    sla_breach_count: 0,
+    inspections_overdue: [],
+    inspections_overdue_count: 0,
+  };
+
+  test('parses "no data" values and defaults the targets of a Campaign being built', () => {
+    const parsed = AuthorityDashboardViewSchema.parse(view);
+    expect(parsed.open_incidents.Critical).toBe('no data');
+    expect(parsed.contractors[0]?.repairs).toBe('no data');
+    expect(parsed.campaigns[0]?.targets).toEqual([]);
+  });
+
+  test('rejects a negative count and a Severity missing from the per-Severity counts', () => {
+    expect(AuthorityDashboardViewSchema.safeParse({ ...view, repairs: -1 }).success).toBe(false);
+    expect(
+      AuthorityDashboardViewSchema.safeParse({ ...view, open_incidents: { Low: 1, Medium: 2, High: 1 } }).success,
+    ).toBe(false);
+  });
 });

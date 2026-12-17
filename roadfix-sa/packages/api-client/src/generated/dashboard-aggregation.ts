@@ -52,10 +52,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/authority-dashboard/authorities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Authorities whose Authority_Dashboard the caller may open */
+        get: operations["dashboard_authorities_authority_dashboard_authorities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authorities/{authority_id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Authority_Dashboard of one Authority for a financial year */
+        get: operations["authority_dashboard_authorities__authority_id__dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AuthorityDashboardView
+         * @description The response of ``GET /authorities/{id}/dashboard`` (15.1-15.3, 8.6, 11.6).
+         */
+        AuthorityDashboardView: {
+            /** Authority Id */
+            authority_id: string;
+            /** Authority Name */
+            authority_name: string;
+            authority_type: components["schemas"]["AuthorityType"];
+            financial_year: components["schemas"]["FinancialYearView"];
+            /** Current Financial Year */
+            current_financial_year: number;
+            /**
+             * Last Updated
+             * Format: date-time
+             */
+            last_updated: string;
+            /** Open Incidents */
+            open_incidents: {
+                [key: string]: number | "no data";
+            };
+            /** Open Incidents Total */
+            open_incidents_total: number;
+            /** Repairs */
+            repairs: number | "no data";
+            /** Median Repair Hours */
+            median_repair_hours: {
+                [key: string]: string | "no data";
+            };
+            /** Repairs Within Sla */
+            repairs_within_sla: number;
+            /** Sla Compliance Rate */
+            sla_compliance_rate: string | "no data";
+            /** Budget Allocation */
+            budget_allocation: string | "no data";
+            /** Spend */
+            spend: string | "no data";
+            /** Spend Percent Of Budget */
+            spend_percent_of_budget: string | "no data";
+            /** Cost Per Repair */
+            cost_per_repair: string | "no data";
+            /** Contractors */
+            contractors: components["schemas"]["ContractorPerformance"][];
+            /** Campaigns */
+            campaigns: components["schemas"]["CampaignStanding"][];
+            /** Sla Breaches */
+            sla_breaches: components["schemas"]["AuthoritySlaBreach"][];
+            /** Sla Breach Count */
+            sla_breach_count: number;
+            /** Inspections Overdue */
+            inspections_overdue: components["schemas"]["OverdueInspection"][];
+            /** Inspections Overdue Count */
+            inspections_overdue_count: number;
+        };
+        /**
+         * AuthorityOption
+         * @description An Authority whose dashboard the caller may open.
+         */
+        AuthorityOption: {
+            /** Authority Id */
+            authority_id: string;
+            /** Name */
+            name: string;
+            authority_type: components["schemas"]["AuthorityType"];
+        };
+        /**
+         * AuthoritySlaBreach
+         * @description One row of the Authority's SLA breach list (8.6).
+         */
+        AuthoritySlaBreach: {
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /** Reference Number */
+            reference_number: string;
+            /** Authority Id */
+            authority_id: string;
+            /** Authority Name */
+            authority_name: string;
+            severity: components["schemas"]["Severity"] | null;
+            /** Settlement Area Id */
+            settlement_area_id: string | null;
+            /** Settlement Area Name */
+            settlement_area_name: string | null;
+            /** Municipality Id */
+            municipality_id: string | null;
+            /** Municipality Name */
+            municipality_name: string | null;
+            /**
+             * Repair Due At
+             * Format: date-time
+             */
+            repair_due_at: string;
+            /** Hours Beyond Sla */
+            hours_beyond_sla: string;
+        };
+        /**
+         * AuthorityTarget
+         * @description A Campaign target on a Geographic_Unit of the Authority, with actual and variance (15.3).
+         */
+        AuthorityTarget: {
+            /** Geographic Unit Id */
+            geographic_unit_id: string;
+            /** Geographic Unit Name */
+            geographic_unit_name: string;
+            level: components["schemas"]["GeographicLevel"];
+            measure: components["schemas"]["CampaignTargetMeasure"];
+            severity: components["schemas"]["Severity"] | null;
+            /** Target */
+            target: string | "no target";
+            /** Actual */
+            actual: string | "no data";
+            /** Variance */
+            variance: string | "no target" | "no data";
+            /** Variance Percent */
+            variance_percent: string | "no target" | "no data";
+        };
+        /**
+         * AuthorityType
+         * @description Kind of road-owning body (glossary: Authority).
+         * @enum {string}
+         */
+        AuthorityType: "SANRAL" | "provincial roads department" | "metro road agency" | "district municipality" | "local municipality";
         /**
          * BacklogBand
          * @description One map colour band: ``lower`` <= value < ``upper`` (``upper`` ``None``: no upper bound).
@@ -102,6 +262,46 @@ export interface components {
             access_message?: string | null;
         };
         /**
+         * CampaignStanding
+         * @description An active Campaign the Authority participates in (15.3).
+         */
+        CampaignStanding: {
+            /**
+             * Campaign Id
+             * Format: uuid
+             */
+            campaign_id: string;
+            /** Campaign Name */
+            campaign_name: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Metrics Available */
+            metrics_available: boolean;
+            /** Last Updated */
+            last_updated: string | null;
+            /** Sla Compliance Rate */
+            sla_compliance_rate: string | "no data";
+            /** Rank */
+            rank: number | null;
+            /** Ranked Participants */
+            ranked_participants: number;
+            /** Participants */
+            participants: number;
+            /**
+             * Targets
+             * @default []
+             */
+            targets: components["schemas"]["AuthorityTarget"][];
+        };
+        /**
          * CampaignStatus
          * @description Lifecycle status of a Campaign (Requirements 2.1, 2.8, 2.9).
          * @enum {string}
@@ -113,6 +313,50 @@ export interface components {
          * @enum {string}
          */
         CampaignTargetMeasure: "incidents repaired" | "median repair time" | "SLA compliance rate";
+        /**
+         * ContractorPerformance
+         * @description One row of the Contractor table (15.2).
+         */
+        ContractorPerformance: {
+            /**
+             * Contractor Id
+             * Format: uuid
+             */
+            contractor_id: string;
+            /** Name */
+            name: string;
+            /** Is In House */
+            is_in_house: boolean;
+            /** Work Orders Received */
+            work_orders_received: number;
+            /** Repairs */
+            repairs: number | "no data";
+            /** Median Repair Hours */
+            median_repair_hours: string | "no data";
+            /** Warranty Failure Rate */
+            warranty_failure_rate: string | "no data";
+            /** Spend */
+            spend: string | "no data";
+            /** Cost Per Repair */
+            cost_per_repair: string | "no data";
+        };
+        /** FinancialYearView */
+        FinancialYearView: {
+            /** Start Year */
+            start_year: number;
+            /** Label */
+            label: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
         /**
          * GeographicLevel
          * @description Level of a Geographic_Unit node in the Geographic_Hierarchy (Requirement 1.1).
@@ -179,6 +423,52 @@ export interface components {
          * @enum {string}
          */
         MunicipalityType: "Metro" | "District" | "Local";
+        /**
+         * OverdueInspection
+         * @description An Incident marked "inspection overdue" (11.6).
+         */
+        OverdueInspection: {
+            /**
+             * Inspection Id
+             * Format: uuid
+             */
+            inspection_id: string;
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /** Reference Number */
+            reference_number: string;
+            /**
+             * Work Order Id
+             * Format: uuid
+             */
+            work_order_id: string;
+            /**
+             * Contractor Id
+             * Format: uuid
+             */
+            contractor_id: string;
+            /** Contractor Name */
+            contractor_name: string;
+            severity: components["schemas"]["Severity"] | null;
+            /**
+             * Work Order Closed At
+             * Format: date-time
+             */
+            work_order_closed_at: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /**
+             * Overdue Marked At
+             * Format: date-time
+             */
+            overdue_marked_at: string;
+        };
         /**
          * SettlementArea
          * @description Urban (city or town) or Rural classification of a location within a Municipality.
@@ -480,6 +770,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SlaBreach"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_authorities_authority_dashboard_authorities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityOption"][];
+                };
+            };
+        };
+    };
+    authority_dashboard_authorities__authority_id__dashboard_get: {
+        parameters: {
+            query?: {
+                /** @description Calendar year the financial year starts in; default the current financial year */
+                financial_year?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                authority_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityDashboardView"];
                 };
             };
             /** @description Validation Error */

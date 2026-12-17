@@ -20,7 +20,8 @@ import {
   unitLevelLabel,
   type Formatted,
 } from '../../../../lib/campaign-dashboard';
-import { TargetValue, severityLabel, statusLabel } from './unit-summary';
+import { TargetValue } from '../../../../components/target-value';
+import { severityLabel, statusLabel } from './unit-summary';
 
 export type MetricSet = 'summary' | 'status' | 'severity' | 'targets';
 

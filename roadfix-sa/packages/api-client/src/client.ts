@@ -8,11 +8,15 @@ import type { z } from 'zod';
 
 import type { campaigns, common, dashboardAggregation } from './generated/index.js';
 import {
+  AuthorityDashboardViewSchema,
+  AuthorityOptionListSchema,
   CampaignListSchema,
   CampaignMetricsViewSchema,
   HttpErrorSchema,
   HttpValidationErrorSchema,
   PrincipalViewSchema,
+  type AuthorityDashboardView,
+  type AuthorityOption,
   type Campaign,
   type CampaignMetricsView,
   type CampaignStatus,
@@ -154,5 +158,32 @@ export function fetchCampaignMetrics(
     client.GET('/campaigns/{campaign_id}/metrics', { params: { path: { campaign_id: campaignId }, query } }),
     CampaignMetricsViewSchema,
     'GET /campaigns/{campaign_id}/metrics',
+  );
+}
+
+/** `GET /authority-dashboard/authorities`: the Authorities whose Authority_Dashboard the caller may open. */
+export function fetchDashboardAuthorities(client: DashboardAggregationClient): Promise<AuthorityOption[]> {
+  return validated(
+    client.GET('/authority-dashboard/authorities'),
+    AuthorityOptionListSchema,
+    'GET /authority-dashboard/authorities',
+  );
+}
+
+/** Query of `GET /authorities/{id}/dashboard`: the financial year (start year) and the list limit. */
+export type AuthorityDashboardQuery = NonNullable<
+  dashboardAggregation.operations['authority_dashboard_authorities__authority_id__dashboard_get']['parameters']['query']
+>;
+
+/** `GET /authorities/{id}/dashboard`: the Authority_Dashboard for one financial year, validated. */
+export function fetchAuthorityDashboard(
+  client: DashboardAggregationClient,
+  authorityId: string,
+  query: AuthorityDashboardQuery = {},
+): Promise<AuthorityDashboardView> {
+  return validated(
+    client.GET('/authorities/{authority_id}/dashboard', { params: { path: { authority_id: authorityId }, query } }),
+    AuthorityDashboardViewSchema,
+    'GET /authorities/{authority_id}/dashboard',
   );
 }

@@ -136,8 +136,14 @@ a {
   gap: 1rem;
 }
 
-.campaign-dashboard[aria-busy='true'] .dashboard-section {
+.campaign-dashboard[aria-busy='true'] .dashboard-section,
+.authority-dashboard[aria-busy='true'] .dashboard-section {
   opacity: 0.6;
+}
+
+.badge--overdue {
+  background: #fde2e1;
+  color: #8a1c14;
 }
 
 .dashboard-header {

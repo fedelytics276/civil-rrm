@@ -15,6 +15,7 @@ import {
   targetLabel,
   unitLevelLabel,
 } from '../../../../lib/campaign-dashboard';
+import { TargetValue } from '../../../../components/target-value';
 
 const STATUS_LABELS: Record<string, string> = {
   received: 'Received',
@@ -31,11 +32,6 @@ export function statusLabel(status: string): string {
 
 export function severityLabel(key: string): string {
   return key === 'not graded' ? 'Not graded' : key;
-}
-
-/** A value or the "no target" / "no data" indicator. */
-export function TargetValue({ text }: { text: string }) {
-  return text === 'no target' || text === 'no data' ? <NoData label={text} /> : <>{text}</>;
 }
 
 export function MetricCards({ metrics }: { metrics: UnitMetrics }) {

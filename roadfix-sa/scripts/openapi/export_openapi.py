@@ -157,9 +157,12 @@ def _campaigns() -> list[APIRouter]:
 
 
 def _dashboard_aggregation() -> list[APIRouter]:
-    from roadfix_dashboard_aggregation import create_metrics_router
+    from roadfix_dashboard_aggregation import create_authority_dashboard_router, create_metrics_router
 
-    return [create_metrics_router(_unwired("CampaignMetricsService"), current_principal=_current)]
+    return [
+        create_metrics_router(_unwired("CampaignMetricsService"), current_principal=_current),
+        create_authority_dashboard_router(_unwired("AuthorityDashboardService"), current_principal=_current),
+    ]
 
 
 SERVICES: tuple[ServiceSpec, ...] = (
@@ -176,7 +179,7 @@ SERVICES: tuple[ServiceSpec, ...] = (
     ServiceSpec("campaigns", "RoadFix SA Campaign_Manager", "roadfix-campaigns", _campaigns),
     ServiceSpec(
         "dashboard-aggregation",
-        "RoadFix SA Campaign_Dashboard metrics",
+        "RoadFix SA Campaign_Dashboard and Authority_Dashboard metrics",
         "roadfix-dashboard-aggregation",
         _dashboard_aggregation,
     ),

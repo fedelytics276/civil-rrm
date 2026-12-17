@@ -5,18 +5,27 @@
 // are computed by the dashboard aggregation service; this module only selects, formats and lays
 // them out.
 import {
-  NO_DATA_VALUE,
-  NO_TARGET_VALUE,
   SEVERITIES,
   type CampaignMetricsQuery,
   type CampaignMetricsView,
   type CampaignStatus,
-  type CampaignTargetMeasure,
   type IncidentStatus,
   type Severity,
-  type TargetResult,
   type UnitView,
 } from '@roadfix/api-client';
+
+// Formatting moved to ./format so every dashboard shares it; re-exported for existing callers.
+export {
+  formatCount,
+  formatOneDecimal,
+  formatPercent,
+  formatRand,
+  formatSast,
+  formatTargetValue,
+  formatVariancePercent,
+  targetLabel,
+  type Formatted,
+} from './format';
 
 // --- Selection and filters (3.2, 3.12) -----------------------------------------------------------
 
@@ -288,79 +297,3 @@ export function mapEntries(view: CampaignMetricsView): { id: string; band: numbe
   return entries.length > 0 ? entries : entry(view.unit);
 }
 
-// --- Formatting -------------------------------------------------------------------------------
-
-const LOCALE = 'en-ZA';
-const SAST = 'Africa/Johannesburg';
-
-const counts = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const rands = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'ZAR', minimumFractionDigits: 2 });
-const oneDecimal = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const timestamps = new Intl.DateTimeFormat(LOCALE, { timeZone: SAST, dateStyle: 'medium', timeStyle: 'short' });
-
-/** `null` stands for a "no data" value, rendered with the shared indicator. */
-export type Formatted = string | null;
-
-export function formatCount(value: number): string {
-  return counts.format(value);
-}
-
-export function formatRand(value: string): Formatted {
-  return value === NO_DATA_VALUE ? null : rands.format(Number(value));
-}
-
-export function formatPercent(value: string): Formatted {
-  return value === NO_DATA_VALUE ? null : `${oneDecimal.format(Number(value))}%`;
-}
-
-export function formatOneDecimal(value: string): Formatted {
-  return value === NO_DATA_VALUE ? null : oneDecimal.format(Number(value));
-}
-
-/** An ISO timestamp as SAST date and time, for example "1 Jun 2025, 10:15 SAST". */
-export function formatSast(iso: string): string {
-  return `${timestamps.format(new Date(iso))} SAST`;
-}
-
-export function targetLabel(target: Pick<TargetResult, 'measure' | 'severity'>): string {
-  const names: Record<CampaignTargetMeasure, string> = {
-    'incidents repaired': 'Incidents repaired',
-    'median repair time': 'Median repair time (hours)',
-    'SLA compliance rate': 'SLA compliance rate',
-  };
-  return target.severity === null ? names[target.measure] : `${names[target.measure]}, ${target.severity}`;
-}
-
-function signed(text: string, value: number): string {
-  return value > 0 ? `+${text}` : text;
-}
-
-/** A target, actual or variance value in the unit of its measure; "no target" and "no data" pass through. */
-export function formatTargetValue(measure: CampaignTargetMeasure, value: string, variance = false): string {
-  if (value === NO_TARGET_VALUE || value === NO_DATA_VALUE) {
-    return value;
-  }
-  const number = Number(value);
-  let text: string;
-  switch (measure) {
-    case 'incidents repaired':
-      text = counts.format(number);
-      break;
-    case 'median repair time':
-      text = `${oneDecimal.format(number)} h`;
-      break;
-    case 'SLA compliance rate':
-      text = variance ? `${oneDecimal.format(number)} pp` : `${oneDecimal.format(number)}%`;
-      break;
-  }
-  return variance ? signed(text, number) : text;
-}
-
-/** Variance as a percentage of the target; "no target" and "no data" pass through. */
-export function formatVariancePercent(value: string): string {
-  if (value === NO_TARGET_VALUE || value === NO_DATA_VALUE) {
-    return value;
-  }
-  const number = Number(value);
-  return signed(`${oneDecimal.format(number)}%`, number);
-}

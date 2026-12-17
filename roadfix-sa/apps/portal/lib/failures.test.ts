@@ -30,6 +30,13 @@ test('422 lists both FastAPI field errors and the metrics API filter errors', ()
   ]);
 });
 
+test('an Authority_Dashboard outside the user\'s access (403) or unknown (404) gets its own message', () => {
+  expect(describeFailure(new ApiError(403, 'denied'), 'authority').message).toBe(
+    "You do not have permission to view this Authority's dashboard.",
+  );
+  expect(describeFailure(new ApiError(404, 'missing'), 'authority').message).toBe('The Authority was not found.');
+});
+
 test('unreadable responses and network errors become 502 without internal detail', () => {
   expect(describeFailure(new ResponseValidationError('GET /campaigns', []), 'campaigns')).toMatchObject({ status: 502 });
   expect(describeFailure(new TypeError('fetch failed'), 'export')).toEqual({

@@ -1,4 +1,5 @@
-"""Campaign_Dashboard metrics endpoints (Requirements 3.1-3.12, 3.14-3.17, 8.6).
+"""Campaign_Dashboard metrics endpoints (Requirements 3.1-3.12, 3.14-3.17, 8.6) and the
+Authority_Dashboard endpoints (:func:`create_authority_dashboard_router`, Requirements 15.1-15.6).
 
 Served by the dashboard aggregation service from its read tables (design: Campaign_Dashboard
 "metrics served by the Python dashboard aggregation service"). Every endpoint needs
@@ -27,11 +28,21 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from pydantic import ValidationError
 from roadfix_common.auth import Principal
 from roadfix_common.domain import Severity
 
+from roadfix_dashboard_aggregation.authority_dashboard import (
+    DEFAULT_LIST_LIMIT,
+    MAX_FINANCIAL_YEAR,
+    MAX_LIST_LIMIT,
+    MIN_FINANCIAL_YEAR,
+    AuthorityDashboardService,
+    AuthorityDashboardView,
+    AuthorityNotFound,
+    AuthorityOption,
+)
 from roadfix_dashboard_aggregation.drilldown import CampaignMetricsView, MetricsFilters, SlaBreach
 from roadfix_dashboard_aggregation.metrics_service import (
     DEFAULT_BREACH_LIMIT,
@@ -137,4 +148,52 @@ def create_metrics_router(
     return router
 
 
-__all__ = ["CSV_MEDIA_TYPE", "create_metrics_router", "metrics_filters"]
+def create_authority_dashboard_router(
+    service: AuthorityDashboardService, *, current_principal: Callable[..., Principal]
+) -> APIRouter:
+    """Authority_Dashboard endpoints (Requirements 8.6, 11.6, 15.1-15.6).
+
+    * ``GET /authority-dashboard/authorities``: the Authorities whose dashboard the caller may
+      open (its own Authority, or every Authority with a national view).
+    * ``GET /authorities/{authority_id}/dashboard?financial_year=&limit=``: the dashboard for one
+      financial year (start year; default the Authority's current one). ``limit`` caps the SLA
+      breach and inspection-overdue lists; their full counts are always returned.
+
+    403 (with no content, recorded in the Audit_Log) for an Authority outside the caller's
+    ``authority_dashboard:read`` scope (15.5); 404 for an unknown Authority the caller may see.
+    """
+    router = APIRouter(tags=["authority dashboard"])
+
+    @router.get(
+        "/authority-dashboard/authorities",
+        response_model=list[AuthorityOption],
+        summary="Authorities whose Authority_Dashboard the caller may open",
+    )
+    def dashboard_authorities(principal: Principal = Depends(current_principal)) -> list[AuthorityOption]:
+        return service.authorities(principal)
+
+    @router.get(
+        "/authorities/{authority_id}/dashboard",
+        response_model=AuthorityDashboardView,
+        summary="Authority_Dashboard of one Authority for a financial year",
+    )
+    def authority_dashboard(
+        authority_id: str = Path(min_length=1, max_length=100),
+        financial_year: int | None = Query(
+            default=None,
+            ge=MIN_FINANCIAL_YEAR,
+            le=MAX_FINANCIAL_YEAR,
+            description="Calendar year the financial year starts in; default the current financial year",
+        ),
+        limit: int = Query(default=DEFAULT_LIST_LIMIT, ge=1, le=MAX_LIST_LIMIT),
+        principal: Principal = Depends(current_principal),
+    ) -> AuthorityDashboardView:
+        try:
+            return service.dashboard(principal, authority_id, financial_year, limit)
+        except AuthorityNotFound as exc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+    return router
+
+
+__all__ = ["CSV_MEDIA_TYPE", "create_authority_dashboard_router", "create_metrics_router", "metrics_filters"]

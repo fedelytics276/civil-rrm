@@ -285,3 +285,130 @@ export const CampaignMetricsViewSchema = z.object({
   access_message: z.string().nullable().default(null),
 }) satisfies z.ZodType<DashboardSchemas['CampaignMetricsView']>;
 export type CampaignMetricsView = z.infer<typeof CampaignMetricsViewSchema>;
+
+// --- Authority_Dashboard (Requirements 8.6, 11.6, 15) ----------------------------------------------
+
+export const AuthorityTypeSchema = z.enum([
+  'SANRAL',
+  'provincial roads department',
+  'metro road agency',
+  'district municipality',
+  'local municipality',
+]) satisfies z.ZodType<DashboardSchemas['AuthorityType']>;
+export type AuthorityType = z.infer<typeof AuthorityTypeSchema>;
+
+const countOrNoData = z.union([z.literal(NO_DATA_VALUE), z.number().int().nonnegative()]);
+
+/** `GET /authority-dashboard/authorities`: the Authorities whose dashboard the caller may open. */
+export const AuthorityOptionSchema = z.object({
+  authority_id: z.string().min(1),
+  name: z.string(),
+  authority_type: AuthorityTypeSchema,
+}) satisfies z.ZodType<DashboardSchemas['AuthorityOption']>;
+export type AuthorityOption = z.infer<typeof AuthorityOptionSchema>;
+export const AuthorityOptionListSchema = z.array(AuthorityOptionSchema);
+
+export const FinancialYearViewSchema = z.object({
+  start_year: z.number().int(),
+  label: z.string(),
+  starts_on: z.iso.date(),
+  ends_on: z.iso.date(),
+}) satisfies z.ZodType<DashboardSchemas['FinancialYearView']>;
+export type FinancialYearView = z.infer<typeof FinancialYearViewSchema>;
+
+export const ContractorPerformanceSchema = z.object({
+  contractor_id: z.uuid(),
+  name: z.string(),
+  is_in_house: z.boolean(),
+  work_orders_received: z.number().int().positive(),
+  repairs: countOrNoData,
+  median_repair_hours: decimalOr(NO_DATA_VALUE),
+  warranty_failure_rate: decimalOr(NO_DATA_VALUE),
+  spend: decimalOr(NO_DATA_VALUE),
+  cost_per_repair: decimalOr(NO_DATA_VALUE),
+}) satisfies z.ZodType<DashboardSchemas['ContractorPerformance']>;
+export type ContractorPerformance = z.infer<typeof ContractorPerformanceSchema>;
+
+export const AuthorityTargetSchema = z.object({
+  geographic_unit_id: z.string(),
+  geographic_unit_name: z.string(),
+  level: GeographicLevelSchema,
+  measure: CampaignTargetMeasureSchema,
+  severity: SeveritySchema.nullable(),
+  target: decimalOr(NO_TARGET_VALUE),
+  actual: decimalOr(NO_DATA_VALUE),
+  variance: z.union([z.literal(NO_TARGET_VALUE), z.literal(NO_DATA_VALUE), DecimalStringSchema]),
+  variance_percent: z.union([z.literal(NO_TARGET_VALUE), z.literal(NO_DATA_VALUE), DecimalStringSchema]),
+}) satisfies z.ZodType<DashboardSchemas['AuthorityTarget']>;
+export type AuthorityTarget = z.infer<typeof AuthorityTargetSchema>;
+
+export const CampaignStandingSchema = z.object({
+  campaign_id: z.uuid(),
+  campaign_name: z.string(),
+  start_date: z.iso.date(),
+  end_date: z.iso.date(),
+  metrics_available: z.boolean(),
+  last_updated: z.iso.datetime({ offset: true }).nullable(),
+  sla_compliance_rate: decimalOr(NO_DATA_VALUE),
+  rank: z.number().int().positive().nullable(),
+  ranked_participants: z.number().int().nonnegative(),
+  participants: z.number().int().nonnegative(),
+  targets: z.array(AuthorityTargetSchema).default([]),
+}) satisfies z.ZodType<DashboardSchemas['CampaignStanding']>;
+export type CampaignStanding = z.infer<typeof CampaignStandingSchema>;
+
+export const AuthoritySlaBreachSchema = z.object({
+  incident_id: z.uuid(),
+  reference_number: z.string(),
+  authority_id: z.string(),
+  authority_name: z.string(),
+  severity: SeveritySchema.nullable(),
+  settlement_area_id: z.string().nullable(),
+  settlement_area_name: z.string().nullable(),
+  municipality_id: z.string().nullable(),
+  municipality_name: z.string().nullable(),
+  repair_due_at: z.iso.datetime({ offset: true }),
+  hours_beyond_sla: DecimalStringSchema,
+}) satisfies z.ZodType<DashboardSchemas['AuthoritySlaBreach']>;
+export type AuthoritySlaBreach = z.infer<typeof AuthoritySlaBreachSchema>;
+
+export const OverdueInspectionSchema = z.object({
+  inspection_id: z.uuid(),
+  incident_id: z.uuid(),
+  reference_number: z.string(),
+  work_order_id: z.uuid(),
+  contractor_id: z.uuid(),
+  contractor_name: z.string(),
+  severity: SeveritySchema.nullable(),
+  work_order_closed_at: z.iso.datetime({ offset: true }),
+  due_at: z.iso.datetime({ offset: true }),
+  overdue_marked_at: z.iso.datetime({ offset: true }),
+}) satisfies z.ZodType<DashboardSchemas['OverdueInspection']>;
+export type OverdueInspection = z.infer<typeof OverdueInspectionSchema>;
+
+/** `GET /authorities/{id}/dashboard` (dashboard aggregation service). */
+export const AuthorityDashboardViewSchema = z.object({
+  authority_id: z.string(),
+  authority_name: z.string(),
+  authority_type: AuthorityTypeSchema,
+  financial_year: FinancialYearViewSchema,
+  current_financial_year: z.number().int(),
+  last_updated: z.iso.datetime({ offset: true }),
+  open_incidents: z.record(SeveritySchema, countOrNoData),
+  open_incidents_total: z.number().int().nonnegative(),
+  repairs: countOrNoData,
+  median_repair_hours: z.record(SeveritySchema, decimalOr(NO_DATA_VALUE)),
+  repairs_within_sla: z.number().int().nonnegative(),
+  sla_compliance_rate: decimalOr(NO_DATA_VALUE),
+  budget_allocation: decimalOr(NO_DATA_VALUE),
+  spend: decimalOr(NO_DATA_VALUE),
+  spend_percent_of_budget: decimalOr(NO_DATA_VALUE),
+  cost_per_repair: decimalOr(NO_DATA_VALUE),
+  contractors: z.array(ContractorPerformanceSchema),
+  campaigns: z.array(CampaignStandingSchema),
+  sla_breaches: z.array(AuthoritySlaBreachSchema),
+  sla_breach_count: z.number().int().nonnegative(),
+  inspections_overdue: z.array(OverdueInspectionSchema),
+  inspections_overdue_count: z.number().int().nonnegative(),
+}) satisfies z.ZodType<DashboardSchemas['AuthorityDashboardView']>;
+export type AuthorityDashboardView = z.infer<typeof AuthorityDashboardViewSchema>;
