@@ -10,6 +10,8 @@
 * ``POST /incidents/merge`` with ``{"incident_ids": [a, b], "surviving_incident_id": a}``: every
   Report of ``b`` (and so every reporter) is linked to ``a``, and ``b`` becomes ``rejected``
   with reason ``duplicate`` (5.7).
+* ``GET /triage/incidents?authority_id=&limit=&offset=``: the ``received`` Incidents in one
+  Authority's triage scope (below), earliest reported first, for the triage portal page.
 
 **Errors.** A missing or invalid Severity or rejection reason, or a malformed merge request, is
 refused with 422 ``{"field": ..., "message": ...}`` before any record is read, so the Incident
@@ -68,10 +70,11 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy import Connection, Row, text
 from sqlalchemy.orm import Session, sessionmaker
@@ -200,6 +203,29 @@ class IncidentMergeOutcome(DomainModel):
     moved_report_ids: tuple[UUID, ...]
 
 
+class TriageQueueItem(DomainModel):
+    """One ``received`` Incident awaiting a triage decision."""
+
+    incident_id: UUID
+    reference_number: str
+    """Reference number of the Incident's first Report (the Incident id when it has none)."""
+    status: IncidentStatus
+    linked_report_count: int
+    reported_at: datetime
+    longitude: float
+    latitude: float
+    municipality_id: str | None
+    settlement_area_id: str | None
+
+
+class TriageIncidentQueue(DomainModel):
+    """The ``received`` Incidents of one Authority's triage scope, earliest reported first."""
+
+    authority_id: str
+    total: int
+    items: tuple[TriageQueueItem, ...]
+
+
 # --- Validation ---------------------------------------------------------------------------------
 
 
@@ -264,6 +290,50 @@ _JURISDICTION_AUTHORITY = text(
 )
 
 
+# The same rule as ``_JURISDICTION_AUTHORITY``, evaluated per row for the triage queue.
+_QUEUE_FROM = f"""
+    FROM incident i
+    CROSS JOIN LATERAL (
+        SELECT COALESCE(
+            i.authority_id,
+            (SELECT a.id
+             FROM geographic_closure c
+             JOIN geographic_unit g ON g.id = c.ancestor_id
+             JOIN authority a ON a.geographic_unit_id = c.ancestor_id
+             WHERE c.descendant_id = i.municipality_id
+             ORDER BY CASE
+                          WHEN c.depth = 0 THEN 0
+                          WHEN g.level = '{GeographicLevel.MUNICIPALITY.value}' THEN 1
+                          WHEN g.level = '{GeographicLevel.PROVINCE.value}' THEN 2
+                          ELSE 3
+                      END,
+                      a.id
+             LIMIT 1)
+        ) AS authority_id
+    ) t
+    WHERE i.status = '{IncidentStatus.RECEIVED.value}' AND t.authority_id = :authority_id
+"""
+_REPORTED_AT = "LEAST(i.created_at, (SELECT min(r.received_at) FROM report r WHERE r.incident_id = i.id))"
+_QUEUE_COUNT = text(f"SELECT count(*) {_QUEUE_FROM}")
+_QUEUE = text(
+    f"""
+    SELECT i.id, i.status, i.linked_report_count, i.municipality_id, i.settlement_area_id,
+           ST_X(i.location) AS longitude, ST_Y(i.location) AS latitude,
+           {_REPORTED_AT} AS reported_at,
+           COALESCE(
+               (SELECT p.reference_number FROM report p WHERE p.incident_id = i.id
+                ORDER BY p.submitted_at, p.id LIMIT 1),
+               CAST(i.id AS text)
+           ) AS reference_number
+    {_QUEUE_FROM}
+    ORDER BY reported_at ASC, i.id ASC
+    LIMIT :limit OFFSET :offset
+    """
+)
+
+MAX_QUEUE_LIMIT = 500
+
+
 def triage_authority(bind: Bind, *, authority_id: str | None, municipality_id: str | None) -> str | None:
     """The Authority an Incident belongs to for triage (see the module docstring)."""
     if authority_id is not None:
@@ -309,6 +379,56 @@ class TriageService:
     @property
     def audit(self) -> AuditLog:
         return self._access.audit
+
+    # -- queue -----------------------------------------------------------------------------------
+
+    def queue(
+        self, principal: Principal, *, authority_id: str | None = None, limit: int = 100, offset: int = 0
+    ) -> TriageIncidentQueue:
+        """The ``received`` Incidents a Triage_Officer of the Authority can verify, reject or merge.
+
+        The Authority is ``authority_id`` (authorised), else the caller's only Authority. Incidents
+        belong to the Authority by :func:`triage_authority`, so the list holds exactly the Incidents
+        :meth:`verify` would allow; unlocated and not yet assigned Incidents are in no list.
+        """
+        permission = Permission.INCIDENT_VERIFY
+        resource = ResourceRef(INCIDENT_RECORD_TYPE, authority_id or "triage-queue")
+        self._access.require(principal, permission, resource)
+        if authority_id is not None:
+            scoped = ResourceRef(resource.record_type, resource.record_id, ResourceScope(authority_id=authority_id))
+            self._access.authorize(principal, permission, scoped)
+            authority = authority_id
+        else:
+            visible = principal.authority_filter(permission)
+            if visible is None or len(visible) != 1:
+                raise TriageInputInvalid("authority_id", "Name the Authority whose triage queue to show")
+            authority = next(iter(visible))
+        if not 1 <= limit <= MAX_QUEUE_LIMIT:
+            raise TriageInputInvalid("limit", f"The limit must be from 1 to {MAX_QUEUE_LIMIT}")
+        if offset < 0:
+            raise TriageInputInvalid("offset", "The offset must be 0 or more")
+        with self._factory() as session, session.begin():
+            connection = session.connection()
+            total = connection.execute(_QUEUE_COUNT, {"authority_id": authority}).scalar_one()
+            rows = connection.execute(_QUEUE, {"authority_id": authority, "limit": limit, "offset": offset}).all()
+        return TriageIncidentQueue(
+            authority_id=authority,
+            total=total,
+            items=tuple(
+                TriageQueueItem(
+                    incident_id=r.id,
+                    reference_number=r.reference_number,
+                    status=IncidentStatus(r.status),
+                    linked_report_count=r.linked_report_count,
+                    reported_at=r.reported_at,
+                    longitude=r.longitude,
+                    latitude=r.latitude,
+                    municipality_id=r.municipality_id,
+                    settlement_area_id=r.settlement_area_id,
+                )
+                for r in rows
+            ),
+        )
 
     # -- verify ----------------------------------------------------------------------------------
 
@@ -584,6 +704,19 @@ def create_triage_router(service: TriageService, *, current_principal: Any) -> A
         except AuditWriteError as exc:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
+    @router.get(
+        "/triage/incidents",
+        response_model=TriageIncidentQueue,
+        summary="Received Incidents awaiting triage in one Authority's scope",
+    )
+    def triage_queue(
+        authority_id: str | None = Query(None, min_length=1, max_length=100),
+        limit: int = Query(100, ge=1, le=MAX_QUEUE_LIMIT),
+        offset: int = Query(0, ge=0),
+        principal: Principal = Depends(current_principal),
+    ) -> TriageIncidentQueue:
+        return _call(lambda: service.queue(principal, authority_id=authority_id, limit=limit, offset=offset))
+
     @router.post(
         "/incidents/merge",
         response_model=IncidentMergeOutcome,
@@ -618,6 +751,7 @@ def create_triage_router(service: TriageService, *, current_principal: Any) -> A
 
 
 __all__ = [
+    "MAX_QUEUE_LIMIT",
     "TRIAGE_REJECTABLE_STATUSES",
     "IncidentMergeOutcome",
     "IncidentNotFound",
@@ -625,7 +759,9 @@ __all__ = [
     "MergeIncidentsRequest",
     "RejectIncidentRequest",
     "TriageError",
+    "TriageIncidentQueue",
     "TriageInputInvalid",
+    "TriageQueueItem",
     "TriageService",
     "TriageStateConflict",
     "VerifyIncidentRequest",

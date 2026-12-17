@@ -90,6 +90,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** User accounts and their roles */
+        get: operations["users_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user_id}/role-bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a role to a user */
+        post: operations["assign_admin_users__user_id__role_bindings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/role-bindings/{binding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a role binding */
+        put: operations["change_admin_role_bindings__binding_id__put"];
+        post?: never;
+        /** Revoke a role binding */
+        delete: operations["revoke_admin_role_bindings__binding_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -260,6 +312,17 @@ export interface components {
          */
         Role: "public_reporter" | "triage_officer" | "roads_manager" | "inspector" | "contractor" | "war_room_operator" | "auditor" | "platform_administrator" | "drone_operator" | "information_officer" | "model_reviewer";
         /**
+         * RoleBindingRequest
+         * @description A role, with the Authority (Triage_Officer, Roads_Manager) or Contractor it is limited to.
+         */
+        RoleBindingRequest: {
+            role: components["schemas"]["Role"];
+            /** Authority Id */
+            authority_id?: string | null;
+            /** Contractor Id */
+            contractor_id?: string | null;
+        };
+        /**
          * RoleBindingView
          * @description One role held by the caller and the Authority or Contractor it is limited to.
          */
@@ -307,6 +370,40 @@ export interface components {
          * @enum {string}
          */
         SignInOutcome: "success" | "mfa_failed" | "account_locked";
+        /** StoredRoleBindingView */
+        StoredRoleBindingView: {
+            /**
+             * Binding Id
+             * Format: uuid
+             */
+            binding_id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            role: components["schemas"]["Role"];
+            /** Authority Id */
+            authority_id: string | null;
+            /** Contractor Id */
+            contractor_id: string | null;
+        };
+        /** UserAccountView */
+        UserAccountView: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Subject */
+            subject: string;
+            /** Display Name */
+            display_name: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Bindings */
+            bindings: components["schemas"]["StoredRoleBindingView"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -486,6 +583,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoutingStatusOut"][];
+                };
+            };
+        };
+    };
+    users_admin_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAccountView"][];
+                };
+            };
+        };
+    };
+    assign_admin_users__user_id__role_bindings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleBindingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRoleBindingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_admin_role_bindings__binding_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                binding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleBindingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRoleBindingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_admin_role_bindings__binding_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                binding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

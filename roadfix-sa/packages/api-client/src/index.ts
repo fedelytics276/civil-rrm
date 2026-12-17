@@ -4,6 +4,7 @@
 // regenerates it with scripts/check-api-client.sh and fails on uncommitted drift.
 export * from './generated/index.js';
 export * from './schemas.js';
+export * from './operations-schemas.js';
 export {
   ApiError,
   ResponseValidationError,
@@ -19,5 +20,12 @@ export {
   type CampaignsClient,
   type CommonClient,
   type DashboardAggregationClient,
+  type DedupClient,
+  type EscalationClient,
+  type FinanceClient,
+  type GeoIoClient,
+  type RiskClient,
+  type RoutingClient,
+  type WorkOrdersClient,
   type ServiceClientOptions,
 } from './client.js';

@@ -2,7 +2,19 @@ import { describe, expect, test } from 'vitest';
 
 import { ROLES } from '@roadfix/api-client';
 
-import { canOpen, hasPortalRole, PORTAL_ROLES, safeReturnTo, sectionForPath, sectionsFor, SECTIONS } from './navigation';
+import {
+  canOpen,
+  canOpenPath,
+  hasPortalRole,
+  OPERATIONS_PAGES,
+  operationsPageForPath,
+  operationsPagesFor,
+  PORTAL_ROLES,
+  safeReturnTo,
+  sectionForPath,
+  sectionsFor,
+  SECTIONS,
+} from './navigation';
 
 describe('sectionsFor', () => {
   test('a War_Room_Operator sees every section', () => {
@@ -64,4 +76,32 @@ describe('safeReturnTo', () => {
       expect(safeReturnTo(value)).toBe('/');
     },
   );
+});
+
+describe('operations pages', () => {
+  test('each operations role sees its own pages', () => {
+    expect(operationsPagesFor(['war_room_operator']).map((p) => p.id)).toEqual(['war-room', 'disputes', 'campaigns']);
+    expect(operationsPagesFor(['triage_officer']).map((p) => p.id)).toEqual(['triage']);
+    expect(operationsPagesFor(['roads_manager']).map((p) => p.id)).toEqual(['campaigns', 'planning', 'budgets']);
+    expect(operationsPagesFor(['platform_administrator']).map((p) => p.id)).toEqual(['configuration', 'users', 'geojson']);
+    expect(operationsPagesFor(['auditor'])).toEqual([]);
+  });
+
+  test('every page role can open the operations section', () => {
+    const operations = SECTIONS.find((s) => s.id === 'operations');
+    for (const page of OPERATIONS_PAGES) {
+      expect(operations && canOpen(page.roles, operations)).toBe(true);
+    }
+  });
+
+  test('pages and their route handlers are gated by the page roles', () => {
+    expect(operationsPageForPath('/operations/geojson/export')?.id).toBe('geojson');
+    expect(operationsPageForPath('/operations')).toBeUndefined();
+    expect(canOpenPath(['platform_administrator'], '/operations/geojson/export')).toBe(true);
+    expect(canOpenPath(['triage_officer'], '/operations/geojson/export')).toBe(false);
+    expect(canOpenPath(['triage_officer'], '/operations')).toBe(true);
+    expect(canOpenPath(['roads_manager'], '/operations/triage')).toBe(false);
+    expect(canOpenPath(['auditor'], '/operations')).toBe(false);
+    expect(canOpenPath(['auditor'], '/campaigns')).toBe(true);
+  });
 });

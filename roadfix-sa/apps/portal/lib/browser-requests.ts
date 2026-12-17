@@ -59,3 +59,32 @@ export async function requestView<S extends z.ZodType>(
     return isAbort(error) ? { ok: false, aborted: true } : { ok: false, failure: unreachable() };
   }
 }
+
+/**
+ * GET a route handler that answers a file and save it in the browser. `contentType` is the
+ * expected type prefix; anything else is the route's Failure (or the sign-in redirect).
+ */
+export async function downloadFile(url: string, contentType: string, fallbackName: string): Promise<Failure | null> {
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    const type = response.headers.get('Content-Type') ?? '';
+    if (!response.ok || !type.startsWith(contentType)) {
+      return response.ok ? SESSION_ENDED : await failureOf(response);
+    }
+    const filename = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName;
+    const href = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // Revoking at once can cancel the download in some browsers.
+    setTimeout(() => {
+      URL.revokeObjectURL(href);
+    }, 30_000);
+    return null;
+  } catch {
+    return unreachable();
+  }
+}

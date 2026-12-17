@@ -1,9 +1,10 @@
-// Navigation gate for the portal sections. Signed-out users are sent to sign-in and users without
-// a section role to /forbidden. The services still authorise every API call (Requirement 17.1).
+// Navigation gate for the portal sections and the role-specific operations pages. Signed-out users
+// are sent to sign-in and users without the section's or page's role to /forbidden. The services
+// still authorise every API call (Requirement 17.1).
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { loadConfig } from './lib/config';
-import { canOpen, sectionForPath } from './lib/navigation';
+import { canOpenPath } from './lib/navigation';
 import { openSession, SESSION_COOKIE } from './lib/session';
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
@@ -17,8 +18,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     response.cookies.delete(SESSION_COOKIE);
     return response;
   }
-  const section = sectionForPath(pathname);
-  if (section && !canOpen(session.roles, section)) {
+  if (!canOpenPath(session.roles, pathname)) {
     const forbidden = request.nextUrl.clone();
     forbidden.pathname = '/forbidden';
     forbidden.search = '';

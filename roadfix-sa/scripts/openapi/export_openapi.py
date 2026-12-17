@@ -27,7 +27,12 @@ from typing import Any, cast
 
 from fastapi import APIRouter, FastAPI
 
-from roadfix_common.auth import Authenticator, create_session_router, create_sign_in_router
+from roadfix_common.auth import (
+    Authenticator,
+    create_role_admin_router,
+    create_session_router,
+    create_sign_in_router,
+)
 from roadfix_common.audit.api import create_audit_router
 from roadfix_common.config.api import create_config_router
 
@@ -77,6 +82,7 @@ def _common() -> list[APIRouter]:
         create_sign_in_router(_unwired("SignInGuard"), require_identity_provider=_current),
         create_audit_router(get_engine=_no_engine, require_auditor=_current),
         create_config_router(_unwired("AuthorityConfigService"), current_principal=_current),
+        create_role_admin_router(_unwired("RoleAdministration"), current_principal=_current),
     ]
 
 

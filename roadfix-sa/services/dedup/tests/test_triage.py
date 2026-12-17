@@ -495,3 +495,42 @@ def test_api_returns_field_errors_and_outcomes(triage: TriageService, incident_a
     assert (merged.json()["duplicate_incident_id"], merged.json()["linked_report_count"]) == (str(other), 2)
     assert client.post("/incidents/merge", json={"incident_ids": [str(incident_id)]}).json()["detail"]["field"] == "incident_ids"
     assert client.post(f"/incidents/{other}/reject", json={"reason": "duplicate"}).status_code == 409
+
+
+# --- Triage queue ---------------------------------------------------------------------------------
+
+
+def test_queue_lists_received_incidents_of_the_triage_authority_only(
+    triage: TriageService, incident_at: Callable[..., UUID]
+):
+    first, second = incident_at(JHB_POINT), incident_at(offset(JHB_POINT, 500))
+    tsh = incident_at((28.3, -26.2))
+    incident_at(OUTSIDE)  # unlocated: in no Authority's queue
+    triage.verify(JRA, second, "Low")  # no longer received
+
+    queue = triage.queue(JRA)
+    assert (queue.authority_id, queue.total) == ("JRA", 1)
+    assert [i.incident_id for i in queue.items] == [first]
+    assert queue.items[0].municipality_id == "JHB" and queue.items[0].linked_report_count == 1
+    assert queue.items[0].reference_number
+    assert [i.incident_id for i in triage.queue(TSH_OFFICER).items] == [tsh]
+
+    with pytest.raises(AccessDenied):
+        triage.queue(JRA, authority_id="TSH-ROADS")
+    with pytest.raises(AccessDenied):
+        triage.queue(WAR_ROOM, authority_id="JRA")  # the War_Room does not triage
+    with pytest.raises(TriageInputInvalid):
+        triage.queue(JRA, limit=0)
+
+
+def test_queue_api_returns_the_list(triage: TriageService, incident_at: Callable[..., UUID]):
+    app = FastAPI()
+    app.include_router(create_triage_router(triage, current_principal=lambda: JRA))
+    client = TestClient(app)
+    incident_id = incident_at(JHB_POINT)
+
+    response = client.get("/triage/incidents")
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["authority_id"], body["total"], body["items"][0]["incident_id"]) == ("JRA", 1, str(incident_id))
+    assert client.get("/triage/incidents", params={"limit": 0}).status_code == 422

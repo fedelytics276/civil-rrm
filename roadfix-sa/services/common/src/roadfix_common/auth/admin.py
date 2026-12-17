@@ -42,6 +42,15 @@ class StoredRoleBinding:
     binding: RoleBinding
 
 
+@dataclass(frozen=True)
+class UserAccount:
+    id: UUID
+    subject: str
+    display_name: str | None
+    is_active: bool
+    bindings: tuple[StoredRoleBinding, ...]
+
+
 def _value(user_id: UUID, binding: RoleBinding) -> dict[str, Any]:
     return {
         "user_id": user_id,
@@ -63,6 +72,38 @@ class RoleAdministration:
         self._factory = factory
         self._access = access
         self._resolver = resolver
+
+    def users(self, actor: Principal) -> list[UserAccount]:
+        """Every user account with its role bindings, by subject (``user_account:read``)."""
+        self._access.authorize(actor, Permission.USER_ACCOUNT_READ, ResourceRef(USER_ACCOUNT_RECORD_TYPE, "*"))
+        with self._factory() as session:
+            users = session.execute(
+                text("SELECT id, subject, display_name, is_active FROM app_user ORDER BY subject, id")
+            ).all()
+            bindings = session.execute(
+                text(
+                    "SELECT id, user_id, role, authority_id, contractor_id FROM user_role_binding"
+                    " ORDER BY role, authority_id NULLS FIRST, id"
+                )
+            ).all()
+        by_user: dict[UUID, list[StoredRoleBinding]] = {}
+        for b in bindings:
+            stored = StoredRoleBinding(
+                id=b.id,
+                user_id=b.user_id,
+                binding=RoleBinding(b.role, authority_id=b.authority_id, contractor_id=b.contractor_id),
+            )
+            by_user.setdefault(b.user_id, []).append(stored)
+        return [
+            UserAccount(
+                id=u.id,
+                subject=u.subject,
+                display_name=u.display_name,
+                is_active=u.is_active,
+                bindings=tuple(by_user.get(u.id, ())),
+            )
+            for u in users
+        ]
 
     def assign(self, actor: Principal, user_id: UUID, binding: RoleBinding) -> StoredRoleBinding:
         self._access.authorize(

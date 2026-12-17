@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { loadConfig } from './config';
-import { canOpen, SECTIONS, type Section, type SectionId } from './navigation';
+import { canOpen, OPERATIONS_PAGES, SECTIONS, type OperationsPage, type OperationsPageId, type Section, type SectionId } from './navigation';
 import { openSession, SESSION_COOKIE, type Session } from './session';
 
 /** The signed-in session of the current request, or `undefined`. */
@@ -52,4 +52,42 @@ export async function requireSection(id: SectionId): Promise<{ session: Session;
     redirect('/forbidden');
   }
   return { session, section };
+}
+
+function operationsPage(id: OperationsPageId): OperationsPage {
+  const page = OPERATIONS_PAGES.find((candidate) => candidate.id === id);
+  if (!page) {
+    throw new Error(`unknown operations page ${id}`);
+  }
+  return page;
+}
+
+function mayOpen(session: Session, page: OperationsPage): boolean {
+  return page.roles.some((role) => session.roles.includes(role));
+}
+
+/** Gate for an operations page: like `requireSection`, limited to the page's roles. */
+export async function requireOperationsPage(id: OperationsPageId): Promise<{ session: Session; page: OperationsPage }> {
+  const page = operationsPage(id);
+  const session = await requireSession(page.href);
+  if (!mayOpen(session, page)) {
+    redirect('/forbidden');
+  }
+  return { session, page };
+}
+
+/** The 401 or 403 problem of a Server Action or route handler of an operations page, if any. */
+export type OperationsGate = { session: Session } | { status: 401 | 403; message: string };
+
+/** Gate for the Server Actions and route handlers of an operations page (no redirects). */
+export async function operationsSession(id: OperationsPageId): Promise<OperationsGate> {
+  const page = operationsPage(id);
+  const session = await getSession();
+  if (!session) {
+    return { status: 401, message: 'Your session has ended. Sign in again.' };
+  }
+  if (!mayOpen(session, page)) {
+    return { status: 403, message: 'You do not have access to this page.' };
+  }
+  return { session };
 }

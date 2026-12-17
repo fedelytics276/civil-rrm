@@ -10,6 +10,13 @@ const ENV = {
   ROADFIX_API_COMMON_URL: 'https://api.test/common/',
   ROADFIX_API_CAMPAIGNS_URL: 'https://api.test/campaigns',
   ROADFIX_API_DASHBOARD_URL: 'https://api.test/dashboard/',
+  ROADFIX_API_DEDUP_URL: 'https://api.test/dedup',
+  ROADFIX_API_ROUTING_URL: 'https://api.test/routing',
+  ROADFIX_API_GEO_IO_URL: 'https://api.test/geo-io/',
+  ROADFIX_API_ESCALATION_URL: 'https://api.test/escalation',
+  ROADFIX_API_RISK_URL: 'https://api.test/risk',
+  ROADFIX_API_WORK_ORDERS_URL: 'https://api.test/work-orders',
+  ROADFIX_API_FINANCE_URL: 'https://api.test/finance',
 };
 
 test('loads a public client with the default amr values', () => {
@@ -55,4 +62,19 @@ test('names every missing or invalid value', () => {
 
 test('refuses a configuration in which MFA cannot be detected', () => {
   expect(() => loadConfig({ ...ENV, ROADFIX_OIDC_MFA_AMR_VALUES: '' })).toThrow(/MFA cannot be detected/);
+});
+
+test('reads the operations service URLs and requires each of them', () => {
+  expect(loadConfig(ENV).operations).toEqual({
+    dedup: 'https://api.test/dedup',
+    routing: 'https://api.test/routing',
+    geoIo: 'https://api.test/geo-io',
+    escalation: 'https://api.test/escalation',
+    risk: 'https://api.test/risk',
+    workOrders: 'https://api.test/work-orders',
+    finance: 'https://api.test/finance',
+  });
+  expect(() => loadConfig({ ...ENV, ROADFIX_API_RISK_URL: undefined, ROADFIX_API_FINANCE_URL: 'finance' })).toThrow(
+    new ConfigError('portal configuration invalid: ROADFIX_API_RISK_URL, ROADFIX_API_FINANCE_URL (not a URL)'),
+  );
 });

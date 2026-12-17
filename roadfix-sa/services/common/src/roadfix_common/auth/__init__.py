@@ -8,6 +8,7 @@
 * :class:`AccessControl`: deny with no content and record the attempt in the Audit_Log.
 * :class:`RoleAdministration`: audited role and Authority changes.
 * :class:`Authenticator`: the FastAPI dependencies (``current_principal``, ``require``).
+* :func:`create_role_admin_router`: Platform_Administrator user and role-binding endpoints.
 * :func:`create_session_router`: ``GET /auth/me``, the caller's own roles for portal navigation.
 """
 
@@ -19,6 +20,13 @@ from roadfix_common.auth.admin import (
     RoleBindingConflict,
     RoleBindingNotFound,
     StoredRoleBinding,
+    UserAccount,
+)
+from roadfix_common.auth.admin_api import (
+    RoleBindingRequest,
+    StoredRoleBindingView,
+    UserAccountView,
+    create_role_admin_router,
 )
 from roadfix_common.auth.bindings import (
     DEFAULT_BINDING_TTL,
@@ -111,6 +119,11 @@ __all__ = [
     "ResourceScope",
     "Role",
     "RoleAdministration",
+    "RoleBindingRequest",
+    "StoredRoleBindingView",
+    "UserAccount",
+    "UserAccountView",
+    "create_role_admin_router",
     "RoleBinding",
     "RoleBindingConflict",
     "RoleBindingNotFound",

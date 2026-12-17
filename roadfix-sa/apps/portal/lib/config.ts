@@ -21,6 +21,8 @@ export interface PortalConfig {
   campaignsApiUrl: string;
   /** Base URL of the dashboard aggregation service (`GET /campaigns/{id}/metrics`). */
   dashboardApiUrl: string;
+  /** Base URLs of the services behind the operations pages (task 13.4). */
+  operations: OperationsApiUrls;
   map: MapConfig;
 }
 
@@ -32,6 +34,34 @@ export interface MapConfig {
   /** Vector tiles of the Geographic_Unit boundaries (for example Martin over PostGIS). */
   boundaryTiles: { url: string; sourceLayer: string; idProperty: string } | undefined;
 }
+
+/** Services called by the War Room, triage, planning and administration pages. */
+export interface OperationsApiUrls {
+  /** Dedup_Service triage: verify, reject, merge and the received-Incident queue. */
+  dedup: string;
+  /** Routing_Engine: War_Room triage queue, manual assignment and ownership disputes. */
+  routing: string;
+  /** Geo_Parser/Geo_Printer and geographic assignment: GeoJSON exchange and the unlocated queue. */
+  geoIo: string;
+  /** Escalation_Service: the War_Room escalation queue. */
+  escalation: string;
+  /** Risk_Engine planning: ranked list and work packages. */
+  risk: string;
+  /** Work_Order_Service. */
+  workOrders: string;
+  /** Finance_Module: Budget_Allocations. */
+  finance: string;
+}
+
+const OPERATIONS_URL_VARIABLES: Record<keyof OperationsApiUrls, string> = {
+  dedup: 'ROADFIX_API_DEDUP_URL',
+  routing: 'ROADFIX_API_ROUTING_URL',
+  geoIo: 'ROADFIX_API_GEO_IO_URL',
+  escalation: 'ROADFIX_API_ESCALATION_URL',
+  risk: 'ROADFIX_API_RISK_URL',
+  workOrders: 'ROADFIX_API_WORK_ORDERS_URL',
+  finance: 'ROADFIX_API_FINANCE_URL',
+};
 
 export class ConfigError extends Error {
   override readonly name = 'ConfigError';
@@ -81,6 +111,7 @@ export function loadConfig(env: Env = process.env): PortalConfig {
   const commonApiUrl = url(env, 'ROADFIX_API_COMMON_URL', problems);
   const campaignsApiUrl = url(env, 'ROADFIX_API_CAMPAIGNS_URL', problems);
   const dashboardApiUrl = url(env, 'ROADFIX_API_DASHBOARD_URL', problems);
+  const operationsUrls = Object.entries(OPERATIONS_URL_VARIABLES).map(([key, name]) => [key, url(env, name, problems)] as const);
   const styleUrl = optionalUrl(env, 'ROADFIX_MAP_STYLE_URL', problems);
   const tilesUrl = optionalUrl(env, 'ROADFIX_MAP_BOUNDARY_TILES_URL', problems);
   const clientId = env.ROADFIX_PORTAL_OIDC_CLIENT_ID;
@@ -99,6 +130,9 @@ export function loadConfig(env: Env = process.env): PortalConfig {
   if (problems.length > 0 || !issuer || !portalUrl || !commonApiUrl || !campaignsApiUrl || !dashboardApiUrl || !clientId) {
     throw new ConfigError(`portal configuration invalid: ${problems.join(', ')}`);
   }
+  const operations = Object.fromEntries(
+    operationsUrls.map(([key, value]) => [key, value === undefined ? '' : baseUrl(value)]),
+  ) as unknown as OperationsApiUrls;
   return {
     issuer,
     clientId,
@@ -110,6 +144,7 @@ export function loadConfig(env: Env = process.env): PortalConfig {
     commonApiUrl: baseUrl(commonApiUrl),
     campaignsApiUrl: baseUrl(campaignsApiUrl),
     dashboardApiUrl: baseUrl(dashboardApiUrl),
+    operations,
     map: {
       styleUrl: styleUrl?.toString(),
       boundaryTiles:

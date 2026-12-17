@@ -45,6 +45,7 @@ from roadfix_common.auth import (
     Scope,
     SignInOutcome,
     create_authenticator,
+    create_role_admin_router,
     principal_for,
 )
 from roadfix_common.clock import SAST, ManualClock
@@ -403,3 +404,36 @@ def test_role_changes_are_audited_and_enforced_within_five_minutes(
     assert _entries(factory, "user_account")[-1].actor == "rm-1"
     with pytest.raises(ValueError):
         BindingResolver(factory, ttl=timedelta(minutes=5, seconds=1))
+
+
+def test_role_admin_api_lists_assigns_changes_and_revokes(auth: Authenticator, factory: sessionmaker[Session]) -> None:
+    admin = _principal(RoleBinding(Role.PLATFORM_ADMINISTRATOR), subject="admin-1")
+    user_id = _add_user(factory, "rm-1", RoleBinding(Role.AUDITOR))
+    app = FastAPI()
+    app.include_router(create_role_admin_router(RoleAdministration(factory, auth.access), current_principal=lambda: admin))
+    client = TestClient(app)
+
+    listed = client.get("/admin/users").json()
+    assert [(u["subject"], [b["role"] for b in u["bindings"]]) for u in listed] == [("rm-1", ["auditor"])]
+
+    missing = client.post(f"/admin/users/{user_id}/role-bindings", json={"role": "roads_manager"})
+    assert missing.status_code == 422
+    assert [e["field"] for e in missing.json()["detail"]["errors"]] == ["authority_id"]
+    created = client.post(f"/admin/users/{user_id}/role-bindings", json={"role": "roads_manager", "authority_id": CPT})
+    assert created.status_code == 201 and created.json()["authority_id"] == CPT
+    binding_id = created.json()["binding_id"]
+    assert client.post(f"/admin/users/{user_id}/role-bindings", json={"role": "roads_manager", "authority_id": CPT}).status_code == 409
+    assert client.post(f"/admin/users/{uuid.uuid4()}/role-bindings", json={"role": "auditor"}).status_code == 404
+
+    changed = client.put(f"/admin/role-bindings/{binding_id}", json={"role": "roads_manager", "authority_id": JHB})
+    assert changed.status_code == 200 and changed.json()["authority_id"] == JHB
+    assert client.delete(f"/admin/role-bindings/{binding_id}").status_code == 204
+    assert client.delete(f"/admin/role-bindings/{binding_id}").status_code == 404
+    assert [e.action_type for e in _entries(factory, "user_role_binding")] == ["create", "change", "delete"]
+
+    outsider = FastAPI()
+    roads_manager = _principal(RoleBinding(Role.ROADS_MANAGER, authority_id=CPT), subject="rm-2")
+    outsider.include_router(
+        create_role_admin_router(RoleAdministration(factory, auth.access), current_principal=lambda: roads_manager)
+    )
+    assert TestClient(outsider).get("/admin/users").status_code == 403

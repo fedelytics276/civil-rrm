@@ -6,7 +6,18 @@
 import createClient, { type Client, type Middleware } from 'openapi-fetch';
 import type { z } from 'zod';
 
-import type { campaigns, common, dashboardAggregation } from './generated/index.js';
+import type {
+  campaigns,
+  common,
+  dashboardAggregation,
+  dedup,
+  escalation,
+  finance,
+  geoIo,
+  risk,
+  routing,
+  workOrders,
+} from './generated/index.js';
 import {
   AuthorityDashboardViewSchema,
   AuthorityOptionListSchema,
@@ -128,6 +139,13 @@ export async function validated<S extends z.ZodType>(
 export type CommonClient = Client<common.paths>;
 export type CampaignsClient = Client<campaigns.paths>;
 export type DashboardAggregationClient = Client<dashboardAggregation.paths>;
+export type DedupClient = Client<dedup.paths>;
+export type EscalationClient = Client<escalation.paths>;
+export type FinanceClient = Client<finance.paths>;
+export type GeoIoClient = Client<geoIo.paths>;
+export type RiskClient = Client<risk.paths>;
+export type RoutingClient = Client<routing.paths>;
+export type WorkOrdersClient = Client<workOrders.paths>;
 
 /** `GET /auth/me`: the caller's roles and Authorities, validated. */
 export function fetchPrincipal(client: CommonClient): Promise<PrincipalView> {
