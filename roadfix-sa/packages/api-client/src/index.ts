@@ -8,8 +8,13 @@ export {
   ApiError,
   ResponseValidationError,
   createServiceClient,
+  fetchCampaignMetrics,
+  fetchCampaigns,
   fetchPrincipal,
   validated,
+  type CampaignMetricsQuery,
+  type CampaignsClient,
   type CommonClient,
+  type DashboardAggregationClient,
   type ServiceClientOptions,
 } from './client.js';

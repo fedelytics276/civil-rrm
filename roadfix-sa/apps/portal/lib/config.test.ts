@@ -8,6 +8,8 @@ const ENV = {
   ROADFIX_PORTAL_URL: 'https://portal.test',
   ROADFIX_PORTAL_SESSION_SECRET: 'x'.repeat(32),
   ROADFIX_API_COMMON_URL: 'https://api.test/common/',
+  ROADFIX_API_CAMPAIGNS_URL: 'https://api.test/campaigns',
+  ROADFIX_API_DASHBOARD_URL: 'https://api.test/dashboard/',
 };
 
 test('loads a public client with the default amr values', () => {
@@ -16,6 +18,31 @@ test('loads a public client with the default amr values', () => {
   expect(config.clientSecret).toBeUndefined();
   expect(config.commonApiUrl).toBe('https://api.test/common');
   expect(config.mfa).toEqual({ acrValues: [], amrValues: ['otp', 'mfa', 'hwk', 'webauthn'] });
+  expect(config.dashboardApiUrl).toBe('https://api.test/dashboard');
+  expect(config.map).toEqual({ styleUrl: undefined, boundaryTiles: undefined });
+});
+
+test('reads the optional map settings with default source layer and id property', () => {
+  const config = loadConfig({
+    ...ENV,
+    ROADFIX_MAP_STYLE_URL: 'https://tiles.test/style.json',
+    ROADFIX_MAP_BOUNDARY_TILES_URL: 'https://tiles.test/geographic_unit',
+  });
+
+  expect(config.map).toEqual({
+    styleUrl: 'https://tiles.test/style.json',
+    boundaryTiles: { url: 'https://tiles.test/geographic_unit', sourceLayer: 'geographic_unit', idProperty: 'id' },
+  });
+});
+
+test('requires the campaign and dashboard service URLs and checks optional map URLs', () => {
+  expect(() =>
+    loadConfig({ ...ENV, ROADFIX_API_DASHBOARD_URL: undefined, ROADFIX_MAP_BOUNDARY_TILES_URL: 'tiles' }),
+  ).toThrow(
+    new ConfigError(
+      'portal configuration invalid: ROADFIX_API_DASHBOARD_URL, ROADFIX_MAP_BOUNDARY_TILES_URL (not a URL)',
+    ),
+  );
 });
 
 test('names every missing or invalid value', () => {

@@ -6,8 +6,18 @@
 import createClient, { type Client, type Middleware } from 'openapi-fetch';
 import type { z } from 'zod';
 
-import type { common } from './generated/index.js';
-import { HttpErrorSchema, HttpValidationErrorSchema, PrincipalViewSchema, type PrincipalView } from './schemas.js';
+import type { campaigns, common, dashboardAggregation } from './generated/index.js';
+import {
+  CampaignListSchema,
+  CampaignMetricsViewSchema,
+  HttpErrorSchema,
+  HttpValidationErrorSchema,
+  PrincipalViewSchema,
+  type Campaign,
+  type CampaignMetricsView,
+  type CampaignStatus,
+  type PrincipalView,
+} from './schemas.js';
 
 export interface ServiceClientOptions {
   /** Base URL of the service, for example `https://api.roadfix.gov.za/common`. */
@@ -112,8 +122,37 @@ export async function validated<S extends z.ZodType>(
 }
 
 export type CommonClient = Client<common.paths>;
+export type CampaignsClient = Client<campaigns.paths>;
+export type DashboardAggregationClient = Client<dashboardAggregation.paths>;
 
 /** `GET /auth/me`: the caller's roles and Authorities, validated. */
 export function fetchPrincipal(client: CommonClient): Promise<PrincipalView> {
   return validated(client.GET('/auth/me'), PrincipalViewSchema, 'GET /auth/me');
+}
+
+/** `GET /campaigns`: every Campaign, latest start first, optionally of one status. */
+export function fetchCampaigns(client: CampaignsClient, status?: CampaignStatus): Promise<Campaign[]> {
+  return validated(
+    client.GET('/campaigns', status === undefined ? {} : { params: { query: { status } } }),
+    CampaignListSchema,
+    'GET /campaigns',
+  );
+}
+
+/** Query of the Campaign_Dashboard metrics endpoints: the selected unit and the filters (3.12). */
+export type CampaignMetricsQuery = NonNullable<
+  dashboardAggregation.operations['campaign_metrics_campaigns__campaign_id__metrics_get']['parameters']['query']
+>;
+
+/** `GET /campaigns/{id}/metrics`: the Campaign_Metrics of a unit and its children, validated. */
+export function fetchCampaignMetrics(
+  client: DashboardAggregationClient,
+  campaignId: string,
+  query: CampaignMetricsQuery = {},
+): Promise<CampaignMetricsView> {
+  return validated(
+    client.GET('/campaigns/{campaign_id}/metrics', { params: { path: { campaign_id: campaignId }, query } }),
+    CampaignMetricsViewSchema,
+    'GET /campaigns/{campaign_id}/metrics',
+  );
 }

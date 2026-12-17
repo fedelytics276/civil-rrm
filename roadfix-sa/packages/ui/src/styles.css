@@ -48,3 +48,39 @@
   margin: 0;
   font-weight: 600;
 }
+
+.roadfix-legend {
+  margin: 0.75rem 0 0;
+}
+
+.roadfix-legend__title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.roadfix-legend__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.roadfix-legend__items li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.roadfix-legend__swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #595959;
+}
+
+.roadfix-legend__swatch--no-data {
+  background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(255, 255, 255, 0.6) 3px 5px);
+}

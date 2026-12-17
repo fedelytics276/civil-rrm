@@ -23,6 +23,22 @@ export async function requireSession(returnTo: string): Promise<Session> {
 }
 
 /**
+ * Gate for a section's route handlers: the session, or a JSON error response (401 signed out,
+ * 403 without one of the section's roles) instead of the redirects pages use.
+ */
+export async function sectionSessionForApi(id: SectionId): Promise<{ session: Session } | { response: Response }> {
+  const section = SECTIONS.find((candidate) => candidate.id === id);
+  const session = await getSession();
+  if (!session) {
+    return { response: Response.json({ status: 401, message: 'Your session has ended. Sign in again.', fieldErrors: [] }, { status: 401 }) };
+  }
+  if (!section || !canOpen(session.roles, section)) {
+    return { response: Response.json({ status: 403, message: 'You do not have access to this section.', fieldErrors: [] }, { status: 403 }) };
+  }
+  return { session };
+}
+
+/**
  * Route-group gate used by each group's layout, in addition to the proxy: signed out users go to
  * sign-in and users without one of the section's roles go to /forbidden.
  */

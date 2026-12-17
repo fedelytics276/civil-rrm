@@ -17,6 +17,20 @@ export interface PortalConfig {
   sessionSecret: string;
   /** Base URL of the platform (common) service that serves `GET /auth/me`. */
   commonApiUrl: string;
+  /** Base URL of the Campaign_Manager service (`GET /campaigns`). */
+  campaignsApiUrl: string;
+  /** Base URL of the dashboard aggregation service (`GET /campaigns/{id}/metrics`). */
+  dashboardApiUrl: string;
+  map: MapConfig;
+}
+
+/** Map settings passed to the browser. Every value is optional: without boundary tiles the
+ * dashboards list the map bands in their tables instead of drawing them. */
+export interface MapConfig {
+  /** MapLibre style URL of the basemap; absent: a plain background without a basemap. */
+  styleUrl: string | undefined;
+  /** Vector tiles of the Geographic_Unit boundaries (for example Martin over PostGIS). */
+  boundaryTiles: { url: string; sourceLayer: string; idProperty: string } | undefined;
 }
 
 export class ConfigError extends Error {
@@ -51,11 +65,24 @@ function url(env: Env, name: string, missing: string[]): URL | undefined {
   }
 }
 
+/** An optional URL: unset or empty is `undefined`; set but not a URL is a problem. */
+function optionalUrl(env: Env, name: string, problems: string[]): URL | undefined {
+  return nonEmpty(env[name]) === undefined ? undefined : url(env, name, problems);
+}
+
+function baseUrl(value: URL): string {
+  return value.toString().replace(/\/$/, '');
+}
+
 export function loadConfig(env: Env = process.env): PortalConfig {
   const problems: string[] = [];
   const issuer = url(env, 'ROADFIX_OIDC_ISSUER', problems);
   const portalUrl = url(env, 'ROADFIX_PORTAL_URL', problems);
   const commonApiUrl = url(env, 'ROADFIX_API_COMMON_URL', problems);
+  const campaignsApiUrl = url(env, 'ROADFIX_API_CAMPAIGNS_URL', problems);
+  const dashboardApiUrl = url(env, 'ROADFIX_API_DASHBOARD_URL', problems);
+  const styleUrl = optionalUrl(env, 'ROADFIX_MAP_STYLE_URL', problems);
+  const tilesUrl = optionalUrl(env, 'ROADFIX_MAP_BOUNDARY_TILES_URL', problems);
   const clientId = env.ROADFIX_PORTAL_OIDC_CLIENT_ID;
   if (!clientId) {
     problems.push('ROADFIX_PORTAL_OIDC_CLIENT_ID');
@@ -69,7 +96,7 @@ export function loadConfig(env: Env = process.env): PortalConfig {
   if (acrValues.length === 0 && amrValues.length === 0) {
     problems.push('ROADFIX_OIDC_MFA_ACR_VALUES or ROADFIX_OIDC_MFA_AMR_VALUES (MFA cannot be detected)');
   }
-  if (problems.length > 0 || !issuer || !portalUrl || !commonApiUrl || !clientId) {
+  if (problems.length > 0 || !issuer || !portalUrl || !commonApiUrl || !campaignsApiUrl || !dashboardApiUrl || !clientId) {
     throw new ConfigError(`portal configuration invalid: ${problems.join(', ')}`);
   }
   return {
@@ -80,6 +107,19 @@ export function loadConfig(env: Env = process.env): PortalConfig {
     mfa: { acrValues, amrValues },
     portalUrl,
     sessionSecret,
-    commonApiUrl: commonApiUrl.toString().replace(/\/$/, ''),
+    commonApiUrl: baseUrl(commonApiUrl),
+    campaignsApiUrl: baseUrl(campaignsApiUrl),
+    dashboardApiUrl: baseUrl(dashboardApiUrl),
+    map: {
+      styleUrl: styleUrl?.toString(),
+      boundaryTiles:
+        tilesUrl === undefined
+          ? undefined
+          : {
+              url: tilesUrl.toString(),
+              sourceLayer: nonEmpty(env.ROADFIX_MAP_BOUNDARY_SOURCE_LAYER) ?? 'geographic_unit',
+              idProperty: nonEmpty(env.ROADFIX_MAP_BOUNDARY_ID_PROPERTY) ?? 'id',
+            },
+    },
   };
 }
